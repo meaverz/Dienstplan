@@ -52,6 +52,7 @@ Lädst du einen Monat später noch einmal hoch (z. B. nach einer Planänderung),
 | leere Zelle | 24-h-Dienst (in der App „24h“) | 1 |
 | U | Urlaub | 1 |
 | BA, RM | zusätzliche freie Tage | 1 |
+| ÜA | Stunden abbauen | 1 |
 | TD | Tagesdienst | ½ (zwei TD = ein Dienst) |
 | DF | Dienstfrei | – |
 | F | Dienst der anderen Wachabteilung | – |
@@ -75,10 +76,13 @@ Der hochgeladene Dienstplan ist dein **Grundplan**. Tausche und Korrekturen werd
 1. Im Kalender auf deinen Dienst tippen und **„Ich möchte frei haben – Möglichkeiten zeigen“** wählen. Die App wechselt zur Seite **Tauschen** (dort kannst du auch direkt einen Tag antippen).
 2. Die App zeigt, wie die Stärke an dem Tag ist, und schlägt vor:
    - **1:1-Tausch** (am sichersten): Kollegen mit DF an deinem Tag, die selbst an einem Tag Dienst haben, an dem du DF hast. Tipp auf den Tag, um den Tausch zu **merken**.
+   - **Eigentausch**: Du legst den Dienst auf einen deiner eigenen DF-Tage, niemand sonst ist beteiligt. Geht nur, wenn kein Verfüger nötig ist.
    - **Verfüger**: Kollegen mit DF an dem Tag (BA/RM stehen am Ende).
-   - **Frei ohne Ersatz**, wenn die Stärke reicht.
+   - **Frei ohne Ersatz**, wenn die Stärke reicht – dann mit Stunden abbauen (ÜA) oder Urlaub (U).
+
+   Einen Dienst einfach streichen geht nicht, sonst fehlen dir Dienste zu den 104. Deshalb zählen ÜA und U wie ein Dienst, bei einem Tausch oder Eigentausch gleicht der neue Diensttag (T24) den freien Tag (TF) aus.
 3. Mit **„Text für Vorgesetzten kopieren“** hast du alle gemerkten Ansätze als fertigen Text.
-4. Ist ein Ansatz bestätigt, tippe auf **„Bestätigt – buchen“**. Er steht dann im Kalender (TF = frei durch Tausch, T24 = Dienst durch Tausch, VF = frei, Verfüger kommt) und wird bei den 104 berücksichtigt. Die anderen gemerkten Ansätze für den Tag werden entfernt.
+4. Ist ein Ansatz bestätigt, tippe auf **„Bestätigt – buchen“**. Er steht dann im Kalender (TF = frei durch Tausch, T24 = Dienst durch Tausch, ÜA = Stunden abbauen, U = Urlaub) und wird bei den 104 berücksichtigt. Die anderen gemerkten Ansätze für den Tag werden entfernt.
 
 | Anzeige | Bedeutung |
 |---|---|
