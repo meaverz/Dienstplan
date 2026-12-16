@@ -63,6 +63,7 @@ Unter **Einstellungen → Kürzel** kannst du für jedes Kürzel einstellen, wie
 - Rot = Dienst, Blau = Urlaub, Lila = Krank, Ocker = Sonstiges, gestrichelt = andere Wachabteilung.
 - Die kleine Zahl unten im Tag ist die Stärke („planerisch im Dienst“). Ist eine Soll-Stärke bekannt, steht dort Ist/Soll, und zu wenig Besetzung ist unterstrichen.
 - Oben rechts steht dein Jahresstand (z. B. „104 von 104“). Antippen öffnet die Statistik.
+- Außer deinem Eintrag, der Stärke und deinem FvD-Kürzel steht nichts in den Tagesfeldern. Ausbildung, Tausche, gemerkte Ansätze und Abweichungen im Zeitnachweis siehst du erst im Tag-Fenster.
 - Tippe auf einen Tag: Im Fenster siehst du, wer mit dir Dienst hat, FvD/Zentrale, Ausbildung, den Verlauf für diesen Tag, und du kannst deinen Eintrag korrigieren.
 
 ## 6. Frei nehmen und tauschen
@@ -108,7 +109,7 @@ Beim Ausbildungsplan siehst du im Tag-Fenster, wer welches Thema morgens und nac
 1. Auf **Uploads** bei **„Zeitnachweise“** die PDF des Monats wählen.
 2. Prüfen und **„Übernehmen“**. Die App springt zum **Abgleich**.
 
-Dort siehst du für jeden Tag: **Stimmt**, **Fehlt im Nachweis**, **Nicht im Dienstplan**, **Abweichend** oder **Krank statt Dienst**. Jede Abweichung kannst du **quittieren** (ist in Ordnung) oder **merken** (noch klären, mit Notiz). Gemerkte Punkte aller Monate stehen unten auf der Seite. Offene und gemerkte Abweichungen sind im Kalender mit einem Punkt markiert. Dazu stehen die erfassten Stunden, das Zeitkonto und der Resturlaub aus dem Nachweis.
+Dort siehst du für jeden Tag: **Stimmt**, **Fehlt im Nachweis**, **Nicht im Dienstplan**, **Abweichend** oder **Krank statt Dienst**. Jede Abweichung kannst du **quittieren** (ist in Ordnung) oder **merken** (noch klären, mit Notiz). Gemerkte Punkte aller Monate stehen unten auf der Seite. Im Tag-Fenster steht bei einer Abweichung, ob sie offen, gemerkt oder quittiert ist. Dazu stehen die erfassten Stunden, das Zeitkonto und der Resturlaub aus dem Nachweis.
 
 ## 9. Verlauf
 

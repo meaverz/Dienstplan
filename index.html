@@ -266,7 +266,7 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
   </div>
   <div class="wd"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
   <div class="grid" id="grid"></div>
-  <div class="calnote"><span><i class="k-dienst-bg"></i>Dienst</span><span><i class="k-urlaub-bg"></i>Urlaub</span><span><i class="k-krank-bg"></i>Krank</span><span><i class="k-sonst-bg"></i>Sonstiges</span><span><i class="k-zt-bg"></i>FvD (T = Tag, N = Nacht, H = Hospitation)</span><span>Gestrichelt = andere WA</span><span>Gepunkteter Rahmen = gebuchte Änderung</span><span>● offener Fehler im Zeitnachweis</span><span>Zahl = Ist/Soll-Stärke</span></div>
+  <div class="calnote"><span><i class="k-dienst-bg"></i>Dienst</span><span><i class="k-urlaub-bg"></i>Urlaub</span><span><i class="k-krank-bg"></i>Krank</span><span><i class="k-sonst-bg"></i>Sonstiges</span><span><i class="k-zt-bg"></i>FvD (T = Tag, N = Nacht, H = Hospitation)</span><span>Gestrichelt = andere WA</span><span>Zahl = Ist/Soll-Stärke</span></div>
   <div class="empty" id="emptyCal" hidden>
     <p><b>Für diesen Monat gibt es noch keinen Dienstplan.</b></p>
     <p class="mute">Lade deinen Dienstplan als PDF hoch. Ein Jahresplan mit allen Monaten geht in einem Rutsch.</p>
@@ -944,8 +944,8 @@ function renderCal(){
     const t=new Date(y,m-1,d),code=sh[d]||'',i=code?ci(code):null,st=staff(p,d);
     const td=ds(t)===ds(now),chg=p?.chg?.[d]?.some(c=>c.name===p.me);
     const fv=fvdOn(t).mine,au=extraOn('aus',t),auMe=au.some(involvesMe),pend=reqsOn(ds(t)).some(r=>r.status==='gemerkt');
-    const tags=fv.map(e=>`<i class="tg z" title="${esc(FVDL[e.code])}">${fvdTag(e.code)}</i>`).join('')+(au.length?`<i class="tg a">${auMe?'Ausb. (du)':'Ausb.'}</i>`:'')+(chg?'<i class="tg t">geändert</i>':'')+(pend?'<i class="tg m">gemerkt</i>':'');
-    h+=`<button class="c${i?' k-'+i.cat:''}${td?' td':''}${chg?' chg':''}" data-d="${d}" aria-label="${d}. ${MN[m-1]}${code?', '+esc(code):''}"><span class="hd"><span class="n">${d}</span><span>${WD[t.getDay()]}</span></span><b class="cd">${esc(code)}</b>${st&&st.ist!=null?`<span class="st${st.low?' low':''}">${esc(st.ist)}${st.soll!=null?'/'+esc(st.soll):''}</span>`:''}<span class="tags">${tags}</span>${cmp?.byDay[d]?'<i class="mis" title="Offene Abweichung im Zeitnachweis"></i>':''}</button>`;
+    const tags=fv.map(e=>`<i class="tg z" title="${esc(FVDL[e.code])}">${fvdTag(e.code)}</i>`).join('');
+    h+=`<button class="c${i?' k-'+i.cat:''}${td?' td':''}" data-d="${d}" aria-label="${d}. ${MN[m-1]}${code?', '+esc(code):''}"><span class="hd"><span class="n">${d}</span><span>${WD[t.getDay()]}</span></span><b class="cd">${esc(code)}</b>${st&&st.ist!=null?`<span class="st${st.low?' low':''}">${esc(st.ist)}${st.soll!=null?'/'+esc(st.soll):''}</span>`:''}<span class="tags">${tags}</span></button>`;
   }
   $('grid').innerHTML=h;
   $('emptyCal').hidden=!!p;
@@ -966,6 +966,7 @@ function renderDayDlg(){
     ${x?`<p style="margin-top:8px"><span class="ts ts-${x.st}">${TSL[x.st]}</span> ${esc(whyText(x))}</p><p><button class="pri" id="goTs">Ich möchte frei haben – Möglichkeiten zeigen</button></p>`:''}
     ${chg.length?`<p style="margin-top:8px"><b>Gebuchte Änderungen:</b> ${chg.map(c=>esc(c.name)+': '+esc(c.from||'leer')+' → '+esc(c.to||'leer')).join(' · ')}</p>`:''}
     ${rs.filter(r=>r.status==='gemerkt').length?`<p class="mute">${rs.filter(r=>r.status==='gemerkt').length} gemerkte Lösungsansätze für diesen Tag.</p>`:''}
+    ${(()=>{const cr=compare(y,m)?.rows.find(r=>r.d===d&&r.bad);return cr?`<p style="margin-top:8px"><b>Zeitnachweis:</b> ${esc(STL[cr.st])} · ${!cr.ack?'<span class="warn">offen</span>':cr.ack.s==='m'?'gemerkt'+(cr.ack.note?' ('+esc(cr.ack.note)+')':''):'quittiert'} <button class="ghost sm" data-gotn="${key(y,m)}">Zum Abgleich</button></p>`:''})()}
   </div>
   <div class="dgrid">
     <div class="box"><h3>FvD</h3>${!F.x?'<p class="mute">Noch kein FvD-Plan für diesen Monat.</p>':!F.all.length?'<p class="mute">Für diesen Tag steht niemand mit T1, T2, N1, N2 oder H im FvD-Plan.</p>':[['Tag','T'],['Nacht','N']].map(([l,c])=>{const r=[[c+'1','1'],[c+'2','2'],['H-'+c,'H']].map(([k,n])=>F.all.filter(e=>e.code===k).map(e=>`<li class="${e.me?'me':''}"><span class="w">${n==='H'?'Hosp.':'FvD '+n}</span><span>${esc(e.label||'–')}${e.me?' (du)':''}</span></li>`).join('')).join('');return r?`<p style="margin:6px 0 2px;font-weight:700">${l}</p><ul>${r}</ul>`:''}).join('')+'<p class="mute" style="font-size:13px;margin-top:8px">1 = erster, 2 = zweiter FvD · Hosp. = Hospitation statt FvD 2</p>'}</div>
@@ -1043,6 +1044,7 @@ const PAGES=['uebersicht','tauschen','abgleich','statistik','uploads','verlauf',
 const fromHash=()=>{const h=decodeURIComponent((location.hash||'').slice(1));return PAGES.includes(h)?h:'uebersicht'};
 function nav(p,push=true){
   if(!PAGES.includes(p))p='uebersicht';
+  if($('dayDlg').open)$('dayDlg').close();
   for(const x of PAGES)$('p-'+x).hidden=x!==p;
   for(const a of document.querySelectorAll('#tabs a')){if(a.dataset.page===p){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')}
   if(push&&fromHash()!==p){try{history.pushState(null,'','#'+p)}catch{}}
