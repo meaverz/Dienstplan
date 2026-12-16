@@ -60,7 +60,8 @@ Unter **Einstellungen → Kürzel** kannst du für jedes Kürzel einstellen, wie
 
 ## 5. Übersicht (Kalender)
 
-- Rot = Dienst, Blau = Urlaub, Lila = Krank, Ocker = Sonstiges, gestrichelt = andere Wachabteilung.
+- Rot = Dienst, Grün = freie Tage (U, BA, RM, X), Lila = Krank, Ocker = Sonstiges, gestrichelt = andere Wachabteilung. DF bleibt weiß.
+- Hast du zwischen zwei Diensten mehr als 2 Freischichten (Tage deiner Wachabteilung ohne Dienst), läuft unten durch alle freien Tage ein dunkelgrüner Balken, auch über Monats- und Wochengrenzen.
 - Die kleine Zahl unten im Tag ist die Stärke („planerisch im Dienst“). Ist eine Soll-Stärke bekannt, steht dort Ist/Soll, und zu wenig Besetzung ist unterstrichen.
 - Oben rechts steht dein Jahresstand (z. B. „104 von 104“). Antippen öffnet die Statistik.
 - Außer deinem Eintrag, der Stärke und deinem FvD-Kürzel steht nichts in den Tagesfeldern. Ausbildung, Tausche, gemerkte Ansätze und Abweichungen im Zeitnachweis siehst du erst im Tag-Fenster.

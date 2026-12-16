@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#eee9e3);--mute:light-dark(#5f5a54,#a59e96);--line:light-dark(#d3cec7,#3b3631);--br:light-dark(#c8371e,#e65a3f);--ur:light-dark(#2a6889,#5ea6cc);--kr:light-dark(#7b5ea7,#a88bd6);--so:light-dark(#8a7a3a,#c9b66a);--zt:light-dark(#0f6b5c,#4cc0a8);--on:#fff}
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#eee9e3);--mute:light-dark(#5f5a54,#a59e96);--line:light-dark(#d3cec7,#3b3631);--br:light-dark(#c8371e,#e65a3f);--ur:light-dark(#2e8540,#4fb662);--kr:light-dark(#7b5ea7,#a88bd6);--so:light-dark(#8a7a3a,#c9b66a);--zt:light-dark(#0f6b5c,#4cc0a8);--fr:light-dark(#2e8540,#4fb662);--frd:light-dark(#174d23,#a6e3b1);--on:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
@@ -104,6 +104,13 @@ label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-si
 .tg.m{background:transparent;border:1px dashed currentColor}
 .grid .c.k-dienst{background:var(--br);border-color:var(--br);color:#fff}
 .grid .c.k-urlaub{background:var(--ur);border-color:var(--ur);color:#fff}
+.grid .c.k-off{background:var(--fr);border-color:var(--fr);color:#fff}
+.grid .c.k-off .hd{color:#fff;opacity:.9}
+.grid .c.lf::after{content:"";position:absolute;bottom:5px;left:-5px;right:-5px;height:7px;background:var(--frd);z-index:1;pointer-events:none}
+.grid .c.lf.lfs::after{left:8px;border-top-left-radius:4px;border-bottom-left-radius:4px}
+.grid .c.lf.lfe::after{right:8px;border-top-right-radius:4px;border-bottom-right-radius:4px}
+.k-off-bg{background:var(--fr)}
+.lf-key{width:28px!important;height:7px!important;border-radius:4px!important;background:var(--frd)}
 .grid .c.k-krank{background:var(--kr);border-color:var(--kr);color:#fff}
 .grid .c.k-sonst{background:var(--so);border-color:var(--so);color:#fff}
 .grid .c[class*=" k-d"] .hd,.grid .c[class*=" k-u"] .hd,.grid .c[class*=" k-k"] .hd,.grid .c[class*=" k-s"] .hd{color:#fff;opacity:.9}
@@ -117,7 +124,7 @@ label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-si
 .calnote span{display:inline-flex;align-items:center;gap:6px}
 .calnote i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .k-dienst-bg{background:var(--br)}.k-urlaub-bg{background:var(--ur)}.k-krank-bg{background:var(--kr)}.k-sonst-bg{background:var(--so)}.k-zt-bg{background:var(--zt)}
-@media(max-width:640px){.wd,.grid{gap:3px}.grid .c{padding:4px;border-radius:6px}.c .st{display:none}.tg{font-size:0;padding:0;width:100%;height:5px}.tg.z{font-size:12px;font-weight:700;height:auto;padding:0 2px;text-align:center}.tg .fl{display:none}.c .hd span:last-child{display:none}}
+@media(max-width:640px){.grid .c.lf::after{left:-3px;right:-3px;bottom:3px;height:5px}.grid .c.lf.lfs::after{left:4px}.grid .c.lf.lfe::after{right:4px}.wd,.grid{gap:3px}.grid .c{padding:4px;border-radius:6px}.c .st{display:none}.tg{font-size:0;padding:0;width:100%;height:5px}.tg.z{font-size:12px;font-weight:700;height:auto;padding:0 2px;text-align:center}.tg .fl{display:none}.c .hd span:last-child{display:none}}
 .empty{border:2px dashed var(--line);border-radius:12px;padding:24px;text-align:center;margin-top:12px}
 .empty.drag,.dz.drag{border-color:var(--br);background:color-mix(in srgb,var(--br) 8%,transparent)}
 /* Abschnitte */
@@ -266,7 +273,7 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
   </div>
   <div class="wd"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
   <div class="grid" id="grid"></div>
-  <div class="calnote"><span><i class="k-dienst-bg"></i>Dienst</span><span><i class="k-urlaub-bg"></i>Urlaub</span><span><i class="k-krank-bg"></i>Krank</span><span><i class="k-sonst-bg"></i>Sonstiges</span><span><i class="k-zt-bg"></i>FvD (T = Tag, N = Nacht, H = Hospitation)</span><span>Gestrichelt = andere WA</span><span>Zahl = Ist/Soll-Stärke</span></div>
+  <div class="calnote"><span><i class="k-dienst-bg"></i>Dienst</span><span><i class="k-off-bg"></i>Frei (U, BA, RM, X)</span><span><i class="k-krank-bg"></i>Krank</span><span><i class="k-sonst-bg"></i>Sonstiges</span><span><i class="lf-key"></i>mehr als 2 Freischichten am Stück</span><span><i class="k-zt-bg"></i>FvD (T = Tag, N = Nacht, H = Hospitation)</span><span>Gestrichelt = andere WA</span><span>Zahl = Ist/Soll-Stärke</span></div>
   <div class="empty" id="emptyCal" hidden>
     <p><b>Für diesen Monat gibt es noch keinen Dienstplan.</b></p>
     <p class="mute">Lade deinen Dienstplan als PDF hoch. Ein Jahresplan mit allen Monaten geht in einem Rutsch.</p>
@@ -936,8 +943,18 @@ function renderCount(){
   $('cSplit').innerHTML=[['Dienste',t.dienst,'k-dienst-bg'],['Urlaubstage',t.urlaub,'k-urlaub-bg'],['Krank/Sonstige',t.other,'k-krank-bg'],['Bis heute',t.past,'']].map(([l,n,c])=>`<div><dt>${c?`<i class="${c}"></i>`:''}${l}</dt><dd>${fmt(n)}</dd></div>`).join('');
   const yp=$('yPill'),ys=yearStats(view.y).t;yp.className='ypill '+(ys.total===tg?'ok':'no');yp.innerHTML=`<span class="mute">${view.y}</span><b>${fmt(ys.total)}</b><span class="mute">von ${tg}</span>`;
 }
+const offDay=(c,i)=>!!c&&(i.cat==='urlaub'||/^(BA|RM|X)$/.test(ck(c)));
+function longFree(y,m){
+  const me=B().set.me,out={},a=new Date(y,m-1,1-45),n=dim(y,m)+90;let run=[];
+  const flush=()=>{const ws=run.filter(r=>r.wa).length;if(ws>2)run.forEach((r,j)=>{out[ds(r.t)]={s:!j||r.t.getDay()===1,e:j===run.length-1||r.t.getDay()===0,ws,len:run.length}});run=[]};
+  for(let k=0;k<n;k++){const t=new Date(a.getFullYear(),a.getMonth(),a.getDate()+k),p=D().plans[key(t.getFullYear(),t.getMonth()+1)];
+    const c=p?shiftOf(p.me||me,t):null;if(c==null){flush();continue}
+    const cat=c?ci(c).cat:'frei';if(cat==='dienst'){flush();continue}
+    run.push({t,wa:cat!=='fremd'})}
+  flush();return out;
+}
 function renderCal(){
-  const {y,m}=view,p=D().plans[key(y,m)],sh=myShifts(y,m)||{},n=dim(y,m),first=(new Date(y,m-1,1).getDay()+6)%7,cmp=compare(y,m);
+  const {y,m}=view,p=D().plans[key(y,m)],sh=myShifts(y,m)||{},n=dim(y,m),first=(new Date(y,m-1,1).getDay()+6)%7,LF=p?longFree(y,m):{};
   $('mLbl').textContent=MN[m-1]+' '+y;
   let h='';for(let i=0;i<first;i++)h+='<div class="pad"></div>';
   for(let d=1;d<=n;d++){
@@ -945,7 +962,8 @@ function renderCal(){
     const td=ds(t)===ds(now),chg=p?.chg?.[d]?.some(c=>c.name===p.me);
     const fv=fvdOn(t).mine,au=extraOn('aus',t),auMe=au.some(involvesMe),pend=reqsOn(ds(t)).some(r=>r.status==='gemerkt');
     const tags=fv.map(e=>`<i class="tg z" title="${esc(FVDL[e.code])}">${fvdTag(e.code)}</i>`).join('');
-    h+=`<button class="c${i?' k-'+i.cat:''}${td?' td':''}" data-d="${d}" aria-label="${d}. ${MN[m-1]}${code?', '+esc(code):''}"><span class="hd"><span class="n">${d}</span><span>${WD[t.getDay()]}</span></span><b class="cd">${esc(code)}</b>${st&&st.ist!=null?`<span class="st${st.low?' low':''}">${esc(st.ist)}${st.soll!=null?'/'+esc(st.soll):''}</span>`:''}<span class="tags">${tags}</span></button>`;
+    const lf=LF[ds(t)],cls=i?(offDay(code,i)?' k-off':' k-'+i.cat):'';
+    h+=`<button class="c${cls}${td?' td':''}${lf?' lf'+(lf.s?' lfs':'')+(lf.e?' lfe':''):''}"${lf?` title="${lf.ws} Freischichten am Stück (${lf.len} Tage frei)"`:''} data-d="${d}" aria-label="${d}. ${MN[m-1]}${code?', '+esc(code):''}"><span class="hd"><span class="n">${d}</span><span>${WD[t.getDay()]}</span></span><b class="cd">${esc(code)}</b>${st&&st.ist!=null?`<span class="st${st.low?' low':''}">${esc(st.ist)}${st.soll!=null?'/'+esc(st.soll):''}</span>`:''}<span class="tags">${tags}</span></button>`;
   }
   $('grid').innerHTML=h;
   $('emptyCal').hidden=!!p;

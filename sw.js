@@ -1,5 +1,5 @@
 // Dienstplan – Offline-Speicher. Bei neuer Version VERSION erhöhen.
-const VERSION = 'dp-v6';
+const VERSION = 'dp-v7';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './lib/pdf.min.js', './lib/pdf.worker.min.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
