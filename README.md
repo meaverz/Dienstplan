@@ -46,34 +46,41 @@ Unter **„Kürzel und Zählung“** kannst du für jedes Kürzel einstellen, wi
 
 - Rot = Dienst, Blau = Urlaub, Lila = Krank, Ocker = Sonstiges, gestrichelt = andere Wachabteilung.
 - Die kleine Zahl unten im Tag ist die Stärke („planerisch im Dienst“). Trägst du unter **„Soll-Stärke je Quartal“** die Soll-Stärke ein, steht dort Ist/Soll, und zu wenig Besetzung ist unterstrichen.
-- Tippe auf einen Tag, um zu sehen, wer mit dir Dienst hat und wer Urlaub hat. Dort kannst du deinen Eintrag auch korrigieren.
+- Tippe auf einen Tag: Im Fenster siehst du, wer mit dir Dienst hat, FvD/Zentrale, Ausbildung und kannst deinen Eintrag korrigieren.
 
-## 5. Dienst tauschen
+## 5. Frei nehmen und tauschen
 
-Unter **„Dienst tauschen“** siehst du alle deine kommenden 24-h-Dienste des Monats. Trag dort einmal die **Soll-Stärke** für das Quartal ein. Dann steht bei jedem Dienst:
+Der hochgeladene Dienstplan ist dein **Grundplan**. Tausche und Korrekturen werden darüber gebucht und bleiben erhalten, auch wenn du den Plan neu hochlädst.
+
+**So bekommst du einen Tag frei:**
+1. Im Kalender auf deinen Dienst tippen und **„Ich möchte frei haben – Möglichkeiten zeigen“** wählen (oder unten unter „Frei nehmen und tauschen“ den Tag antippen).
+2. Die App zeigt, wie die Stärke an dem Tag ist, und schlägt vor:
+   - **1:1-Tausch** (am sichersten): Kollegen mit DF an deinem Tag, die selbst an einem Tag Dienst haben, an dem du DF hast. Tipp auf den Tag, um den Tausch zu **merken**.
+   - **Verfüger**: Kollegen mit DF an dem Tag (BA/RM stehen am Ende).
+   - **Frei ohne Ersatz**, wenn die Stärke reicht.
+3. Mit **„Text für Vorgesetzten kopieren“** hast du alle gemerkten Ansätze als fertigen Text.
+4. Ist ein Ansatz bestätigt, tippe auf **„Bestätigt – buchen“**. Er steht dann im Kalender (TF = frei durch Tausch, T24 = Dienst durch Tausch, VF = frei, Verfüger kommt) und wird bei den 104 berücksichtigt. Die anderen gemerkten Ansätze für den Tag werden entfernt.
 
 | Anzeige | Bedeutung |
 |---|---|
-| **Frei möglich** | Auch ohne dich sind mindestens 2 mehr als Soll da. Geht ohne Ersatz. |
+| **Frei möglich** | Auch ohne dich sind mindestens 2 mehr als Soll da. |
 | **Knapp möglich** | Ohne dich wäre genau die Soll-Stärke erreicht. |
 | **Verfüger nötig** | Ohne dich wäre die Wache unter Soll. |
-| **Schon unter Soll** | Schon jetzt zu wenig, frei nur mit Ersatz. |
+| **Schon unter Soll** | Schon jetzt zu wenig. |
 
-Tippe einen Dienst an, dann zeigt die App:
-- **1:1-Tausch** (die sicherste Lösung): Kollegen, die an deinem Tag dienstfrei haben und selbst an einem Tag Dienst haben, an dem du dienstfrei hast. Ihr tauscht einfach, die Stärke bleibt an beiden Tagen gleich. Gesucht wird fünf Wochen vor und nach dem Tag in allen hochgeladenen Monaten.
-- **Mögliche Verfüger**: Kollegen mit DF an diesem Tag. Wer dort BA oder RM hat, steht am Ende.
+Die Soll-Stärke trägst du je Quartal ein. Alles Gemerkte und Gebuchte findest du in der **Merkliste**, dort kannst du Buchungen auch zurücknehmen.
 
-Mit **„nur gleiche Funktion“** siehst du z. B. als GF nur andere GF.
+## 6. FvD und Ausbildung
 
-Im Kalender kommst du auch über einen Tag mit Dienst und den Knopf **„Tauschmöglichkeiten“** direkt dorthin.
+Über **„FvD-Plan“** und **„Ausbildung“** lädst du die weiteren Pläne hoch. Tage, an denen du in der Zentrale bist, sind im Kalender grün markiert. Im Tag-Fenster siehst du, wer welches Ausbildungsthema morgens und nachmittags hat.
 
-## 6. Zeitnachweis abgleichen
+## 7. Zeitnachweis abgleichen
 
 1. Auf **„Zeitnachweis hochladen“** tippen und die PDF des Monats auswählen.
 2. Prüfen und **„Übernehmen“**.
 
-Unter **„Abgleich“** siehst du dann für jeden Tag: **Stimmt**, **Fehlt im Nachweis**, **Nicht im Dienstplan**, **Abweichend** oder **Krank statt Dienst**. Tage mit Abweichung sind im Kalender mit einem Punkt markiert. Dazu stehen die erfassten Stunden, das Zeitkonto und der Resturlaub aus dem Nachweis.
+Unter **„Abgleich“** siehst du dann für jeden Tag: **Stimmt**, **Fehlt im Nachweis**, **Nicht im Dienstplan**, **Abweichend** oder **Krank statt Dienst**. Jede Abweichung kannst du **quittieren** (ist in Ordnung) oder **merken** (noch klären, mit Notiz). Offene und gemerkte Abweichungen sind im Kalender mit einem Punkt markiert. Dazu stehen die erfassten Stunden, das Zeitkonto und der Resturlaub aus dem Nachweis.
 
-## 7. Daten
+## 8. Daten
 
 Alles wird im Browser auf deinem Gerät gespeichert. Wenn du die Website-Daten des Browsers löschst, sind auch die Daten weg. Einfach die PDFs noch einmal hochladen.
