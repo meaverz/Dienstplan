@@ -892,7 +892,47 @@ function renderCmp(){
 
 /* ---------- Zusatzpläne: FvD und Ausbildung ---------- */
 function slotOf(t){if(/vormittag|morgens|früh|\bVM\b/i.test(t))return 'morgens';if(/nachmittag|mittags|\bNM\b/i.test(t))return 'nachmittags';const h=t.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/);if(h)return +h[1]<12?'morgens':'nachmittags';return ''}
-function extraGrid(pages){const out=[];for(const p of parseRoster(pages))for(const e of p.employees)for(const [d,c] of Object.entries(e.shifts)){if(DASH.test(c))continue;out.push({date:p.y+'-'+pad(p.m)+'-'+pad(+d),label:e.name,text:c,slot:slotOf(c)})}return out}
+const FOOT=/:\s*$|^(erstellt|gepr[üu]ft|freigabe|legende|gedruckt|g[üu]ltig|seite|revision)\b/i;
+function extraGrid(pages){const out=[];for(const p of parseRoster(pages))for(const e of p.employees.filter(e=>!FOOT.test(e.name)))for(const [d,c] of Object.entries(e.shifts)){if(DASH.test(c))continue;out.push({date:p.y+'-'+pad(p.m)+'-'+pad(+d),label:e.name,text:c,slot:slotOf(c)})}return out}
+/* Ausbildungsplan als Tabelle: Kopfzeile mit Datum / Thema / Ausbilder; Spalten über die Positionen der Kopfzeile */
+function joinT(ts){ts=ts.slice().sort((a,b)=>a.x-b.x);let o='';ts.forEach((t,i)=>{o+=(i&&t.x-(ts[i-1].x+ts[i-1].w)>1.5?' ':'')+t.s});return o.trim()}
+const WARE=/\s*\b(?:WA|Wachabteilung)\s*(II|I|2|1)\s*$|\s*\bWA(II|I)\s*$/i;
+const waN=v=>!v?'':/^(II|2)$/i.test(v)?'II':'I';
+function ausTable(pages,fname){
+  const out=[];
+  for(const rows of pages){
+    const hi=rows.findIndex(r=>/\bdatum\b/i.test(r.text)&&/thema|unterricht|inhalt|ausbilder/i.test(r.text));if(hi<0)continue;
+    const cl=[];for(const t of rows[hi].t.slice().sort((a,b)=>a.x-b.x)){const c=cl[cl.length-1];if(c&&t.x-c.r<20){c.ts.push(t);c.r=t.x+t.w}else cl.push({ts:[t],l:t.x,r:t.x+t.w})}
+    const cols=cl.map(c=>{const tx=joinT(c.ts),wa=(tx.match(/\b(?:WA|Wachabteilung)\s*(II|I|2|1)\b/i)||[])[1];
+      return {k:/datum/i.test(tx)?'date':/ausbild|vertret|dozent|leitung/i.test(tx)?'ausb':/thema|unterricht|inhalt|lehrgang/i.test(tx)?'thema':/bemerk/i.test(tx)?'bem':/^(WA|Wachabteilung)$/i.test(tx)?'wa':'x',wa:waN(wa),c:(c.l+c.r)/2}});
+    const idx=k=>cols.map((c,i)=>c.k===k?i:-1).filter(i=>i>=0);
+    if(!idx('date').length||!(idx('thema').length||idx('ausb').length))continue;
+    const AU=idx('ausb');
+    for(const i of idx('date'))if(!cols[i].wa&&AU.length>1)cols[i].wa=cols[AU.reduce((a,b)=>Math.abs(cols[b].c-cols[i].c)<Math.abs(cols[a].c-cols[i].c)?b:a)].wa;
+    const slot=slotOf(rows.slice(0,hi+1).map(r=>r.text).join(' '))||(/nachmittag/i.test(fname)?'nachmittags':/morgen|vormittag|früh/i.test(fname)?'morgens':'');
+    const recs=[];let cur=null;
+    for(const r of rows.slice(hi+1)){
+      const cell=cols.map(()=>[]);for(const t of r.t){let bi=0,bd=1e9;cols.forEach((c,i)=>{const d=Math.abs(t.x+t.w/2-c.c);if(d<bd){bd=d;bi=i}});cell[bi].push(t)}
+      const val=cell.map(joinT),dts=idx('date').map(i=>[i,val[i].match(/(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})\b/)]).filter(x=>x[1]);
+      if(dts.length){cur={y:r.y,h:r.t[0]?.h||12,val,dts,th:val.map((v,i)=>cols[i].k==='thema'&&v?[v]:[])};recs.push(cur);continue}
+      if(cur&&r.y-cur.y<2.2*cur.h&&val.some(Boolean)&&val.every((v,i)=>!v||cols[i].k==='thema'||cols[i].k==='ausb')){val.forEach((v,i)=>{if(!v)return;if(cols[i].k==='thema')cur.th[i].push(v);else cur.val[i]+=' '+v});cur.y=r.y;continue}
+      cur=null;
+    }
+    for(const rc of recs)for(const [i,m] of rc.dts){
+      const d=+m[1],mo=+m[2],y=m[3].length===2?2000+ +m[3]:+m[3];if(mo<1||mo>12||d<1||d>dim(y,mo))continue;
+      const wa=cols[i].wa||waN((idx('wa').map(j=>rc.val[j]).join('').match(/II|I|2|1/)||[])[0]);
+      const lines=rc.th.flat(),own=lines.filter(l=>{const w=l.match(WARE);return !w||!wa||waN(w[1]||w[2])===wa}).map(l=>l.replace(WARE,'').trim()).filter(Boolean);
+      const who=AU.filter(j=>!cols[j].wa||!wa||cols[j].wa===wa).map(j=>rc.val[j]).filter(Boolean).join(' / ');
+      const bem=idx('bem').map(j=>rc.val[j]).filter(Boolean).join(' ');
+      if(own.length||who)out.push({date:y+'-'+pad(mo)+'-'+pad(d),label:who,text:own.join(' · '),slot,wa,...(bem?{note:bem}:{})});
+    }
+  }
+  return out;
+}
+function readExtra(kind,pages,lines,fname){
+  if(kind==='aus'&&pages){const a=ausTable(pages,fname);if(a.length)return {en:a,method:'tabelle'}}
+  let en=pages?extraGrid(pages):[];if(en.length<5)en=extraLines(lines);return {en,method:'raster'};
+}
 function extraLines(lines){
   const all=lines.join(' ');const yh=+((all.match(/\b(20[2-4]\d)\b/)||[])[1])||view.y;const out=[];let cur=null;
   for(const raw of lines){const l=raw.trim();if(!l)continue;
@@ -979,7 +1019,7 @@ function renderDayDlg(){
   const order=Object.keys(groups).sort((a,c)=>{const r=z=>({dienst:0,sonst:1,krank:2,urlaub:3,frei:4,fremd:5})[ci(z).cat];return r(a)-r(c)});
   const F=fvdOn(t),au=extraOn('aus',t),chg=(p.chg?.[d]||[]),rs=reqsOn(ds(t));
   const auG={morgens:au.filter(e=>e.slot==='morgens'),nachmittags:au.filter(e=>e.slot==='nachmittags'),'':au.filter(e=>!e.slot)};
-  const li=e=>`<li class="${involvesMe(e)?'me':''}">${e.label?`<span class="w">${esc(e.label)}</span>`:''}<span>${esc(e.text)}</span></li>`;
+  const li=e=>`<li class="${involvesMe(e)?'me':''}"><span><b>${esc(e.text||'–')}</b>${e.note?' <span class="role">'+esc(e.note)+'</span>':''}${e.label?`<br><small class="mute">${esc(e.label)}${involvesMe(e)?' (du)':''}</small>`:''}</span></li>`;
   b.innerHTML=`<div class="box"><p style="margin:0;font-size:18px">Du: ${mine?`<span class="chip k-${mi.cat}">${esc(mine)}</span> ${esc(CATS[mi.cat])}${p.legend?.[mine]?' · '+esc(p.legend[mine]):''}`:'<span class="mute">kein Eintrag</span>'}${F.mine.map(e=>` · <span class="chip" style="background:var(--zt)">${esc(e.code)}</span> ${esc(FVDL[e.code])}`).join('')}${st&&st.ist!=null?` · Stärke <b>${esc(st.ist)}${st.soll!=null?'/'+esc(st.soll):''}</b>`:''}</p>
     ${x?`<p style="margin-top:8px"><span class="ts ts-${x.st}">${TSL[x.st]}</span> ${esc(whyText(x))}</p><p><button class="pri" id="goTs">Ich möchte frei haben – Möglichkeiten zeigen</button></p>`:''}
     ${chg.length?`<p style="margin-top:8px"><b>Gebuchte Änderungen:</b> ${chg.map(c=>esc(c.name)+': '+esc(c.from||'leer')+' → '+esc(c.to||'leer')).join(' · ')}</p>`:''}
@@ -1112,8 +1152,8 @@ function renderImp(){
       <p style="margin:8px 0 0">${it.me?(mine.length?'<b>Deine FvD-Dienste:</b> '+mine.map(e=>esc(e.date.slice(8,10))+'.'+esc(e.date.slice(5,7))+'. '+esc(fvdCode(e.text))).join(' · '):'Für dich steht in diesem Monat kein FvD-Dienst im Plan.'):'<span class="warn">Wähle oben deine Zeile.</span>'}</p></fieldset>`}).join(''):'<p>In der Datei wurden keine Einträge mit Datum erkannt. '+(hasAI?'Versuch es mit „Mit KI neu auslesen“.':'Schick die Datei an Claude, dann wird das Auslesen an das Format angepasst.')+'</p>';
     }else
     b.innerHTML=imp.items.length?imp.items.map((it,i)=>{const ex=!!S[imp.kind][key(it.y,it.m)],mine=it.entries.filter(involvesMe).length;return `<fieldset><legend>${MN[it.m-1]} ${it.y} · ${esc(it.src)} · ${it.method==='ki'?'per KI gelesen':'automatisch gelesen'}</legend>
-      <div class="frow"><label class="chk"><input type="checkbox" id="ic${i}" data-i="${i}"${it.skip?'':' checked'}>übernehmen</label><span class="mute">${it.entries.length} Einträge${mine?' · <b>'+mine+' mit dir</b>':''}${ex?' · <b>ersetzt den vorhandenen</b>':''}</span></div>
-      <div class="scroll"><table class="stack"><thead><tr><th>Datum</th>${imp.kind==='aus'?'<th>Zeit</th>':''}<th>Wer / Zeile</th><th>Inhalt</th></tr></thead><tbody>${it.entries.slice(0,80).map(e=>`<tr${involvesMe(e)?' style="font-weight:700"':''}><td>${esc(e.date.slice(8,10))}.${esc(e.date.slice(5,7))}.</td>${imp.kind==='aus'?`<td>${esc(e.slot||'–')}</td>`:''}<td>${esc(e.label)}</td><td>${esc(e.text)}</td></tr>`).join('')}</tbody></table></div></fieldset>`}).join(''):'<p>In der Datei wurden keine Einträge mit Datum erkannt. '+(hasAI?'Versuch es mit „Mit KI neu auslesen“.':'Schick die Datei an Claude, dann wird das Auslesen an das Format angepasst.')+'</p>';
+      <div class="frow"><label class="chk"><input type="checkbox" id="ic${i}" data-i="${i}"${it.skip?'':' checked'}>übernehmen</label>${imp.kind==='aus'?`<label>Zeit<select id="isl${i}" data-i="${i}">${[['morgens','morgens'],['nachmittags','nachmittags'],['','ganztägig / ohne Zeit']].map(([v,l])=>`<option value="${v}"${(it.entries[0]?.slot||'')===v?' selected':''}>${l}</option>`).join('')}</select></label>`:''}<span class="mute">${it.entries.length} Einträge${mine?' · <b>'+mine+' mit dir</b>':''}${ex?(imp.kind==='aus'?(S.aus[key(it.y,it.m)].entries.some(e=>e.slot===(it.entries[0]?.slot||''))?' · <b>ersetzt die vorhandenen Einträge dieser Zeit</b>':' · <b>ergänzt den vorhandenen Plan</b>'):' · <b>ersetzt den vorhandenen</b>'):''}</span></div>
+      <div class="scroll"><table class="stack"><thead><tr><th>Datum</th>${imp.kind==='aus'?'<th>WA</th>':''}<th>${imp.kind==='aus'?'Ausbilder':'Wer / Zeile'}</th><th>${imp.kind==='aus'?'Thema':'Inhalt'}</th></tr></thead><tbody>${it.entries.slice(0,80).map(e=>`<tr${involvesMe(e)?' style="font-weight:700"':''}><td>${esc(e.date.slice(8,10))}.${esc(e.date.slice(5,7))}.</td>${imp.kind==='aus'?`<td>${esc(e.wa||'–')}</td>`:''}<td>${esc(e.label)}</td><td>${esc(e.text)}${e.note?' <span class="role">'+esc(e.note)+'</span>':''}</td></tr>`).join('')}</tbody></table></div></fieldset>`}).join(''):'<p>In der Datei wurden keine Einträge mit Datum erkannt. '+(hasAI?'Versuch es mit „Mit KI neu auslesen“.':'Schick die Datei an Claude, dann wird das Auslesen an das Format angepasst.')+'</p>';
   }
   $('dAi').hidden=!hasAI;$('dAi').textContent=imp.items.some(x=>x.method==='ki')?'Ohne KI auslesen':'Mit KI neu auslesen';
   $('dOk').disabled=!imp.items.length;
@@ -1176,7 +1216,7 @@ async function reread(){
     let items=[];
     for(const s of imp.src){
       if(imp.kind==='plan')items.push(...prepPlans(useAI?await aiRoster(s.pages,dmsg):parseRoster(s.pages),s.src));
-      else if(imp.kind!=='tn'){let en;if(useAI)en=await aiExtra(imp.kind,s.text,dmsg);else{en=s.pages?extraGrid(s.pages):[];if(en.length<5)en=extraLines(s.lines)}items.push(...groupExtra(en,s.src,useAI?'ki':'raster',imp.kind))}
+      else if(imp.kind!=='tn'){let en;if(useAI)en=await aiExtra(imp.kind,s.text,dmsg);else en=readExtra(imp.kind,s.pages,s.lines,s.src).en;items.push(...groupExtra(en,s.src,useAI?'ki':'raster',imp.kind))}
       else{const dt=useAI?null:parseTnDays(s.lines);items.push(...groupTn(useAI?await aiTn(s.text,dmsg):dt?dt.entries:parseTn(s.lines),s.src,useAI?'ki':'raster').map(x=>({...x,meta:dt?.meta||{}})))}
     }
     imp.items=items;dmsg(items.length?'Neu gelesen. Bitte prüfen.':'Auch so wurde nichts erkannt.');
@@ -1187,7 +1227,7 @@ function logUp(kind,L){
   const lab=k=>MN[+k.slice(5)-1]+' '+k.slice(0,4),ks=L.map(x=>x.k).sort(),src=[...new Set(L.map(x=>x.src))].join(', ');
   const span=ks.length===1?lab(ks[0]):lab(ks[0])+' bis '+lab(ks[ks.length-1])+' ('+ks.length+' Monate)';
   const nw=L.filter(x=>!x.old).length,rp=L.length-nw;
-  const what=!rp?'hochgeladen':!nw?'ersetzt':nw+' neu, '+rp+' ersetzt';
+  const what=!rp?(L.every(x=>x.add)?'ergänzt':'hochgeladen'):!nw?'ersetzt':nw+' neu, '+rp+' ersetzt';
   const det=[kind==='plan'&&B().set.me?'Deine Zeile: '+B().set.me:'',...L.filter(x=>x.note).map(x=>x.note)].filter(Boolean).join(' · ');
   log('upload',KL[kind]+' '+span+' '+what+' ('+src+')',[],det);
 }
@@ -1206,7 +1246,7 @@ function commit(){
   }else if(imp.kind==='tn'){
     imp.items.forEach((it,i)=>{if(!$('ic'+i)?.checked)return;const k=key(it.y,it.m);UL.push({k,old:!!S.tn[k],src:it.src});S.tn[k]={entries:it.entries,meta:it.meta||{},src:it.src,method:it.method,saved:Date.now(),acks:S.tn[k]?.acks||{}};saveTn(k);first=first||k});
   }else{
-    const kd=imp.kind;imp.items.forEach((it,i)=>{if(!$('ic'+i)?.checked)return;const k=key(it.y,it.m);UL.push({k,old:!!S[kd][k],src:it.src});S[kd][k]={entries:it.entries,src:it.src,method:it.method,saved:Date.now(),...(kd==='fvd'?{me:it.me||''}:{})};store.put(kd+'_'+k);first=first||k});
+    const kd=imp.kind;imp.items.forEach((it,i)=>{if(!$('ic'+i)?.checked)return;const k=key(it.y,it.m);UL.push({k,old:kd==='aus'?!!S.aus[k]?.entries.some(e=>it.entries.some(x=>(x.slot||'')===(e.slot||''))):!!S[kd][k],add:kd==='aus'&&!!S.aus[k],src:it.src});let en=it.entries.map(e=>({...e,src:it.src})),src=it.src;if(kd==='aus'&&S.aus[k]){const sl=new Set(en.map(e=>e.slot||''));const keep=S.aus[k].entries.filter(e=>!sl.has(e.slot||'')&&(e.src||S.aus[k].src)!==it.src);en=[...keep,...en].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.slot||'z')<(b.slot||'z')?-1:1);src=[...new Set(en.map(e=>e.src||S.aus[k].src))].join(', ')}S[kd][k]={entries:en,src,method:it.method,saved:Date.now(),...(kd==='fvd'?{me:it.me||''}:{})};store.put(kd+'_'+k);first=first||k});
   }
   if(UL.length)logUp(kind0,UL);
   $('dlg').close();imp=null;
@@ -1224,9 +1264,8 @@ async function importExtra(kind,files){
     try{if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){pages=await pdfPages(f);lines=pages.flatMap(rows=>rows.map(r=>r.text));text=pages.map(rows=>rows.map(r=>r.text).join('\n')).join('\n\f\n')}else{text=await f.text();lines=text.split(/\r?\n/).map(l=>l.replace(/[;\t]/g,' | '))}}
     catch(e){status('Konnte '+f.name+' nicht lesen: '+(e?.message||e));continue}
     srcs.push({src:f.name,pages,lines,text});
-    let en=pages?extraGrid(pages):[],method='raster';
-    if(en.length<5)en=extraLines(lines);
-    if((en.length<3||kind==='aus')&&text.trim()&&await getSample()){try{openImp({kind,items:[],src:srcs,note:'KI liest …'});const a=await aiExtra(kind,text,dmsg);if(a.length){en=a;method='ki'}}catch(e){}}
+    let {en,method}=readExtra(kind,pages,lines,f.name);
+    if(en.length<3&&text.trim()&&await getSample()){try{openImp({kind,items:[],src:srcs,note:'KI liest …'});const a=await aiExtra(kind,text,dmsg);if(a.length){en=a;method='ki'}}catch(e){}}
     items.push(...groupExtra(en,f.name,method,kind));
   }
   status(OKMSG());
@@ -1323,7 +1362,8 @@ $('demoOff').onclick=()=>{demo=null;touch();pickView();renderAll()};
 $('dCancel').onclick=()=>{$('dlg').close();imp=null};
 $('dOk').onclick=commit;
 $('dAi').onclick=reread;
-$('dBody').addEventListener('change',e=>{if(imp?.kind==='fvd'){if(e.target.id==='fvMe'){imp.items.forEach((o,j)=>{o.me=e.target.value;o.skip=!$('ic'+j)?.checked});renderImp()}return}
+$('dBody').addEventListener('change',e=>{if(imp?.kind==='aus'&&/^isl/.test(e.target.id)){const it=imp.items[+e.target.dataset.i];it.entries=it.entries.map(x=>({...x,slot:e.target.value}));imp.items.forEach((o,j)=>{o.skip=!$('ic'+j)?.checked});renderImp();return}
+  if(imp?.kind==='fvd'){if(e.target.id==='fvMe'){imp.items.forEach((o,j)=>{o.me=e.target.value;o.skip=!$('ic'+j)?.checked});renderImp()}return}
   if(!imp||imp.kind!=='plan')return;const i=e.target.dataset.i;if(i==null)return;const it=imp.items[i];const was=it.me;it.me=$('ie'+i).value;
   if(e.target.id==='ie'+i&&it.me)imp.items.forEach((o,j)=>{if(j==i||(o.me&&o.me!==was))return;const n=matchName(o.employees.map(x=>x.name),it.me);if(n){o.me=n;$('ie'+j).value=n;$('is'+j).innerHTML=stripHtml(o,n,+$('iy'+j).value,+$('im'+j).value)}});
   $('is'+i).innerHTML=stripHtml(it,it.me,+$('iy'+i).value,+$('im'+i).value)});

@@ -101,9 +101,9 @@ Aus dem FvD-Plan zeigt die App nur diese Kürzel an:
 | N1 / N2 | erster / zweiter FvD in der Nacht |
 | H-T / H-N | Hospitation am Tag / in der Nacht (statt FvD 2) |
 
-Steht so ein Kürzel in deiner Zeile, siehst du es im Kalender als grünes Feld (z. B. „FvD T2“). Im Tag-Fenster steht, wer an dem Tag FvD 1, FvD 2 oder Hospitation hat, getrennt nach Tag und Nacht. Alles andere aus dem FvD-Plan wird nur gespeichert. In der Statistik werden deine FvD-Tage gezählt.
+Alles andere (DF, U, 24-1, STD …) wird nur gespeichert. Steht eines der Kürzel in deiner Zeile, siehst du es im Kalender als grünes Feld (z. B. „FvD T2“). Im Tag-Fenster steht, wer an dem Tag FvD 1, FvD 2 oder Hospitation hat, getrennt nach Tag und Nacht. In der Statistik werden deine FvD-Tage gezählt.
 
-Beim Ausbildungsplan siehst du im Tag-Fenster, wer welches Thema morgens und nachmittags hat.
+Beim Ausbildungsplan siehst du im Tag-Fenster, wer welches Thema morgens und nachmittags hat. Die App liest beide Formate: den Morgen-Plan mit Wachabteilung I links und II rechts und den Nachmittags-Plan als Liste mit Datum, WA, Thema und Ausbilder. Ob ein Plan für morgens oder nachmittags gilt, erkennt sie an der Uhrzeit im Kopf oder am Dateinamen („Morgen“, „Nachmittag“). Im Prüf-Fenster kannst du das bei Bedarf umstellen. Morgen- und Nachmittagsplan für denselben Monat ergänzen sich, keiner überschreibt den anderen.
 
 ## 8. Zeitnachweis abgleichen
 
