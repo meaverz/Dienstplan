@@ -17,7 +17,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#eee9e3);--mute:light-dark(#5f5a54,#a59e96);--line:light-dark(#d3cec7,#3b3631);--br:light-dark(#c8371e,#e65a3f);--ur:light-dark(#2a6889,#5ea6cc);--kr:light-dark(#7b5ea7,#a88bd6);--so:light-dark(#8a7a3a,#c9b66a);--zt:light-dark(#0f6b5c,#4cc0a8);--on:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
+html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1320px;margin:0 auto}
@@ -41,9 +41,39 @@ input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--br)}
 label{display:inline-flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
 label>select,label>input{color:var(--ink)}
 label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:16px;min-height:44px}
-.top{background:var(--ink);color:var(--bg);padding-block:12px;padding-top:max(12px,env(safe-area-inset-top,0px))}
-.top .in{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+.top{background:var(--ink);color:var(--bg);padding-block:12px;padding-bottom:0;padding-top:max(12px,env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5}
+.tline{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline}
 .top p{margin:2px 0 0;font-size:13px;opacity:.8}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;color:var(--bg);text-decoration:none;border-radius:8px 8px 0 0;opacity:.8;font-weight:500}
+.tabs a:hover{opacity:1}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+.bd{font-size:12px;font-weight:700;background:var(--br);color:#fff;border-radius:999px;padding:0 7px;line-height:1.6}
+.bd:empty{display:none}
+.page[hidden]{display:none}
+.phead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.phead h2{margin:0}
+.mnav{display:flex;align-items:center;gap:8px}
+.mnav .navb{width:44px;padding:0}
+.mlbl{font-weight:700;font-size:18px;min-width:8.5em;text-align:center}
+.up{background:var(--pan);border-radius:12px;padding:clamp(14px,2vw,22px);border:2px dashed transparent}
+.up.drag{border-color:var(--br);background:color-mix(in srgb,var(--br) 8%,var(--pan))}
+.up>p{margin:4px 0 12px;font-size:14px}
+.dz{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.dz .mute{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips>span{display:inline-flex;align-items:center;gap:8px;background:var(--pan);border-radius:8px;padding:6px 10px}
+.chips b{font-variant-numeric:tabular-nums}
+.stt td,.stt th{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stt td:first-child,.stt th:first-child{text-align:left}
+.stt tr.cur td{font-weight:700}
+.stt td:first-child,.stt th:first-child{position:sticky;left:0;background:var(--pan)}
+.alt .code{background:var(--bg)}
+@media(max-width:640px){.top{position:static}.top h1{font-size:19px}.top p{font-size:12px}.tabs{margin-top:4px}.tabs a{padding:0 11px;font-size:15px}html{scroll-padding-top:16px}}
+.stt tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.stt td.no{color:var(--mute)}
+.lt{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-right:6px;color:var(--mute)}
 .top .btn{border-color:var(--bg);background:transparent;color:var(--bg);min-height:40px;padding:0 12px;font-size:15px}
 .top .btn.pri{background:var(--br);border-color:var(--br);color:#fff}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
@@ -211,58 +241,68 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
 </head>
 <body>
 <header class="band top"><div class="in">
-  <div><h1>Dienstplan-Kalender</h1><p id="status">Daten werden geladen …</p></div>
-  <div class="acts">
-    <label class="btn pri" for="fPlan">Dienstplan</label>
-    <input type="file" id="fPlan" accept=".pdf,application/pdf" multiple hidden>
-    <label class="btn" for="fTn">Zeitnachweis</label>
-    <input type="file" id="fTn" accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain" multiple hidden>
-    <label class="btn" for="fFvd">FvD-Plan</label>
-    <input type="file" id="fFvd" accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain" multiple hidden>
-    <label class="btn" for="fAus">Ausbildung</label>
-    <input type="file" id="fAus" accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain" multiple hidden>
-  </div>
+  <div class="tline"><h1>Dienstplan-Kalender</h1><p id="status">Daten werden geladen …</p></div>
+  <nav class="tabs" id="tabs" aria-label="Seiten">
+    <a href="#uebersicht" data-page="uebersicht">Übersicht</a>
+    <a href="#tauschen" data-page="tauschen">Tauschen<span class="bd" id="bdTs"></span></a>
+    <a href="#abgleich" data-page="abgleich">Abgleich<span class="bd" id="bdCmp"></span></a>
+    <a href="#statistik" data-page="statistik">Statistik</a>
+    <a href="#uploads" data-page="uploads">Uploads</a>
+    <a href="#verlauf" data-page="verlauf">Verlauf</a>
+    <a href="#einstellungen" data-page="einstellungen">Einstellungen</a>
+  </nav>
 </div></header>
 <div id="demoBar"><div class="in"><span>Beispieldaten mit erfundenen Namen. Nichts davon wird gespeichert.</span><button id="demoOff">Beispiel schließen</button></div></div>
 
 <main>
+<div class="page" id="p-uebersicht">
 <section class="band calband" id="kalender"><div class="in">
   <div class="calhead">
     <button class="navb" id="mPrev" aria-label="Vorheriger Monat">‹</button>
     <h2 id="mLbl"></h2>
     <button class="navb" id="mNext" aria-label="Nächster Monat">›</button>
     <button class="ghost sm" id="mToday">Heute</button>
-    <a class="ypill" id="yPill" href="#jahr"></a>
+    <a class="ypill" id="yPill" href="#statistik" data-page="statistik"></a>
   </div>
   <div class="wd"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
   <div class="grid" id="grid"></div>
   <div class="calnote"><span><i class="k-dienst-bg"></i>Dienst</span><span><i class="k-urlaub-bg"></i>Urlaub</span><span><i class="k-krank-bg"></i>Krank</span><span><i class="k-sonst-bg"></i>Sonstiges</span><span><i class="k-zt-bg"></i>FvD/Zentrale</span><span>Gestrichelt = andere WA</span><span>Gepunkteter Rahmen = gebuchte Änderung</span><span>● offener Fehler im Zeitnachweis</span><span>Zahl = Ist/Soll-Stärke</span></div>
   <div class="empty" id="emptyCal" hidden>
     <p><b>Für diesen Monat gibt es noch keinen Dienstplan.</b></p>
-    <p class="mute">Dienstplan-PDF hierher ziehen oder oben hochladen. Ein Jahresplan mit allen Monaten geht in einem Rutsch.</p>
-    <p><button id="demoOn" class="ghost">Beispiel ansehen</button></p>
+    <p class="mute">Lade deinen Dienstplan als PDF hoch. Ein Jahresplan mit allen Monaten geht in einem Rutsch.</p>
+    <p class="acts" style="justify-content:center"><label class="btn pri" for="fPlan">Dienstplan hochladen</label><a class="btn ghost" href="#uploads" data-page="uploads">Zu den Uploads</a><button id="demoOn" class="ghost">Beispiel ansehen</button></p>
   </div>
 </div></section>
+</div>
 
-<section class="band sec alt" id="merkliste" hidden><div class="in">
-  <h2>Merkliste</h2>
-  <p class="lead">Gemerkte Lösungsansätze für deine Freiwünsche, gebuchte Änderungen und gemerkte Punkte aus dem Zeitnachweis.</p>
-  <div class="files" id="mkList"></div>
-</div></section>
-
+<div class="page" id="p-tauschen" hidden>
 <section class="band sec" id="tausch"><div class="in">
-  <h2 id="tsH">Frei nehmen und tauschen</h2>
+  <div class="phead"><h2 id="tsH">Frei nehmen und tauschen</h2><div class="mnav"><button class="navb" data-nav="-1" aria-label="Vorheriger Monat">‹</button><span class="mlbl"></span><button class="navb" data-nav="1" aria-label="Nächster Monat">›</button></div></div>
   <p class="lead">Wähle einen deiner Dienste, an dem du frei haben möchtest. Die App schlägt dir Wege vor: 1:1-Tausch (am sichersten), Verfüger oder Frei ohne Ersatz. Merk dir die passenden Ansätze, besprich sie mit deinem Vorgesetzten und buche den bestätigten – dann steht er im Kalender.</p>
   <div class="tools" id="tsTools"></div>
   <div class="two wide"><div id="tsList"></div><div id="tsDet" class="pan"></div></div>
 </div></section>
+<section class="band sec alt" id="merkliste"><div class="in">
+  <h2>Merkliste</h2>
+  <p class="lead">Alle gemerkten Lösungsansätze und gebuchten Änderungen, über alle Monate.</p>
+  <div class="files" id="mkList"></div>
+</div></section>
+</div>
 
-<section class="band sec alt" id="abgleich"><div class="in">
-  <h2 id="cmpH">Abgleich mit Zeitnachweis</h2>
+<div class="page" id="p-abgleich" hidden>
+<section class="band sec" id="abgleich"><div class="in">
+  <div class="phead"><h2 id="cmpH">Abgleich mit Zeitnachweis</h2><div class="mnav"><button class="navb" data-nav="-1" aria-label="Vorheriger Monat">‹</button><span class="mlbl"></span><button class="navb" data-nav="1" aria-label="Nächster Monat">›</button></div></div>
   <p class="lead">Jeder Tag aus dem Dienstplan (inklusive gebuchter Tausche) wird mit deinem Zeitnachweis verglichen. Abweichungen kannst du quittieren oder dir merken.</p>
   <div id="cmp"></div>
 </div></section>
+<section class="band sec alt"><div class="in">
+  <h2>Gemerkte Punkte</h2>
+  <p class="lead">Abweichungen, die du dir gemerkt hast und noch klären willst, über alle Monate.</p>
+  <div id="tnMk"></div>
+</div></section>
+</div>
 
+<div class="page" id="p-statistik" hidden>
 <section class="band sec" id="jahr"><div class="in two">
   <div class="pan">
     <div class="ysel"><button id="yPrev" aria-label="Vorheriges Jahr">‹</button><span id="yLbl"></span><button id="yNext" aria-label="Nächstes Jahr">›</button><span class="mute" style="font-weight:400;font-size:14px;text-align:left">Dienste inkl. Urlaub</span></div>
@@ -277,29 +317,56 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
     <div id="mBars"></div>
   </div>
 </div></section>
-
-<section class="band sec alt" id="kuerzel"><div class="in">
-  <h2>Kürzel und Einstellungen</h2>
-  <p class="lead">So werden die Kürzel eingeordnet. Leere Zellen an Tagen deiner Wachabteilung erscheinen als „24h“. Tausch-Einträge: TF = frei durch Tausch, T24 = Dienst durch Tausch, VF = frei (Verfüger kommt), V24 = verfügt.</p>
-  <div class="codes" id="codeList"></div>
-  <div class="sets">
-    <label>Zielwert pro Jahr<input id="tgt" type="number" min="1" max="366" inputmode="numeric" style="width:8em"></label>
-    <fieldset style="padding:10px 12px;background:var(--bg)"><legend style="font-weight:500;font-size:14px;color:var(--mute);margin-bottom:4px">Soll-Stärke <span id="sqY"></span> je Quartal</legend><div class="frow"><label>Q1<input id="sq1" type="number" min="0" max="200" inputmode="numeric" style="width:5.5em"></label><label>Q2<input id="sq2" type="number" min="0" max="200" inputmode="numeric" style="width:5.5em"></label><label>Q3<input id="sq3" type="number" min="0" max="200" inputmode="numeric" style="width:5.5em"></label><label>Q4<input id="sq4" type="number" min="0" max="200" inputmode="numeric" style="width:5.5em"></label></div></fieldset>
-    <label>Mein Name im Dienstplan<input id="meName" type="text" autocomplete="off" placeholder="z. B. Nachname, Vorname" style="width:16em"></label>
-  </div>
+<section class="band sec alt"><div class="in">
+  <h2 id="stH">Monat für Monat</h2>
+  <p class="lead">Was in deiner Zeile steht, nach Art gezählt. Gebuchte Tausche und Korrekturen sind eingerechnet. Stunden kommen aus dem Zeitnachweis.</p>
+  <div class="scroll" id="stTab"></div>
 </div></section>
+<section class="band sec"><div class="in">
+  <h2 id="stCH">Kürzel im Jahr</h2>
+  <p class="lead">Wie oft jedes Kürzel in deiner Zeile vorkommt. Wie ein Kürzel zählt, stellst du unter Einstellungen ein.</p>
+  <div class="chips" id="stCodes"></div>
+</div></section>
+</div>
 
+<div class="page" id="p-uploads" hidden>
 <section class="band sec" id="dateien"><div class="in">
-  <h2>Hochgeladene Pläne</h2>
-  <p class="lead">Der Dienstplan ist dein Grundplan. Gebuchte Tausche und Korrekturen liegen darüber und bleiben erhalten, auch wenn du den Grundplan neu hochlädst.</p>
+  <h2>Uploads</h2>
+  <p class="lead">Hier lädst du deine Pläne hoch und verwaltest sie. Jede Datei wird automatisch dem richtigen Monat zugeordnet. Der Dienstplan ist dein Grundplan: gebuchte Tausche und Korrekturen liegen darüber und bleiben erhalten, auch wenn du ihn neu hochlädst.</p>
   <div class="files">
-    <div><h3>Dienstpläne (Grundplan)</h3><ul class="list" id="planList"></ul></div>
-    <div><h3>Zeitnachweise</h3><ul class="list" id="tnList"></ul></div>
-    <div><h3>FvD-Pläne</h3><ul class="list" id="fvdList"></ul></div>
-    <div><h3>Ausbildung</h3><ul class="list" id="ausList"></ul></div>
+    <div class="up" data-kind="plan"><h3>Dienstpläne (Grundplan)</h3><p class="mute">PDF, gern der ganze Jahresplan auf einmal.</p><div class="dz"><label class="btn pri" for="fPlan">Dienstplan wählen</label><span class="mute">oder hierher ziehen</span></div><input type="file" id="fPlan" accept=".pdf,application/pdf" multiple hidden><ul class="list" id="planList"></ul></div>
+    <div class="up" data-kind="tn"><h3>Zeitnachweise</h3><p class="mute">PDF oder CSV. Wird mit dem Plan abgeglichen.</p><div class="dz"><label class="btn pri" for="fTn">Zeitnachweis wählen</label><span class="mute">oder hierher ziehen</span></div><input type="file" id="fTn" accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain" multiple hidden><ul class="list" id="tnList"></ul></div>
+    <div class="up" data-kind="fvd"><h3>FvD-Pläne</h3><p class="mute">Zeigt im Kalender, wann du die Zentrale besetzt.</p><div class="dz"><label class="btn pri" for="fFvd">FvD-Plan wählen</label><span class="mute">oder hierher ziehen</span></div><input type="file" id="fFvd" accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain" multiple hidden><ul class="list" id="fvdList"></ul></div>
+    <div class="up" data-kind="aus"><h3>Ausbildung</h3><p class="mute">Themen morgens und nachmittags, im Tagesfenster zu sehen.</p><div class="dz"><label class="btn pri" for="fAus">Ausbildungsplan wählen</label><span class="mute">oder hierher ziehen</span></div><input type="file" id="fAus" accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain" multiple hidden><ul class="list" id="ausList"></ul></div>
   </div>
   <p class="foot" id="saveInfo"></p>
 </div></section>
+</div>
+
+<div class="page" id="p-verlauf" hidden>
+<section class="band sec"><div class="in">
+  <h2>Verlauf</h2>
+  <p class="lead">Jede Änderung wird hier mit Datum und Uhrzeit festgehalten: Uploads, gemerkte und gebuchte Tausche, Korrekturen, quittierte Abweichungen und geänderte Einstellungen.</p>
+  <div class="tools"><label>Anzeigen<select id="logF"><option value="all">Alles</option><option value="up">Uploads</option><option value="ts">Tausch und Buchungen</option><option value="ack">Abgleich</option><option value="set">Einstellungen</option></select></label><span class="foot" id="logN"></span></div>
+  <ul class="list" id="logList"></ul>
+</div></section>
+</div>
+
+<div class="page" id="p-einstellungen" hidden>
+<section class="band sec"><div class="in">
+  <h2>Einstellungen</h2>
+  <div class="sets">
+    <label>Mein Name im Dienstplan<input id="meName" type="text" autocomplete="off" placeholder="z. B. Nachname, Vorname" style="width:16em"></label>
+    <label>Zielwert pro Jahr<input id="tgt" type="number" min="1" max="366" inputmode="numeric" style="width:8em"></label>
+  </div>
+  <fieldset style="margin-top:18px"><legend>Soll-Stärke je Quartal <span class="ysel" style="display:inline-flex;vertical-align:middle;margin-left:8px"><button class="ghost sm" data-ynav="-1" aria-label="Vorheriges Jahr">‹</button><span id="sqY"></span><button class="ghost sm" data-ynav="1" aria-label="Nächstes Jahr">›</button></span></legend><p class="mute" style="clear:both;margin:0 0 8px">Wird für den Tausch-Planer gebraucht, falls der Dienstplan keine Soll-Zeile hat.</p><div class="frow"><label>Q1<input id="sq1" type="number" min="0" max="200" inputmode="numeric" style="width:5.5em"></label><label>Q2<input id="sq2" type="number" min="0" max="200" inputmode="numeric" style="width:5.5em"></label><label>Q3<input id="sq3" type="number" min="0" max="200" inputmode="numeric" style="width:5.5em"></label><label>Q4<input id="sq4" type="number" min="0" max="200" inputmode="numeric" style="width:5.5em"></label></div></fieldset>
+</div></section>
+<section class="band sec alt" id="kuerzel"><div class="in">
+  <h2>Kürzel</h2>
+  <p class="lead">So werden die Kürzel eingeordnet. Leere Zellen an Tagen deiner Wachabteilung erscheinen als „24h“. Tausch-Einträge: TF = frei durch Tausch, T24 = Dienst durch Tausch, VF = frei (Verfüger kommt), V24 = verfügt.</p>
+  <div class="codes" id="codeList"></div>
+</div></section>
+</div>
 </main>
 
 <dialog id="dayDlg" aria-labelledby="dayT">
@@ -335,13 +402,13 @@ const pd=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
 const dlab=t=>WD[t.getDay()]+' '+t.getDate()+'.'+(t.getMonth()+1)+'.';
 const dlong=t=>WD[t.getDay()]+', '+pad(t.getDate())+'.'+pad(t.getMonth()+1)+'.'+t.getFullYear();
 const LS='dienstplan-kalender-v1';
-const blank=()=>({plans:{},tn:{},fvd:{},aus:{},req:{},set:{me:'',target:104,soll:0,sollQ:{},codes:{}}});
+const blank=()=>({plans:{},tn:{},fvd:{},aus:{},req:{},log:{},set:{me:'',target:104,soll:0,sollQ:{},codes:{}}});
 let S=blank(),demo=null;
 const B=()=>demo||S;
 let ver=0,effC=null;
 const touch=()=>{ver++};
 function D(){const b=B();if(!effC||effC.b!==b||effC.v!==ver)effC={b,v:ver,val:{...b,plans:applyReq(b)}};return effC.val}
-const view={y:now.getFullYear(),m:now.getMonth()+1,day:null,onlyBad:false,ts:null,tsRole:false};
+const view={y:now.getFullYear(),m:now.getMonth()+1,day:null,onlyBad:false,ts:null,tsRole:false,logF:'all',logN:100};
 const status=t=>{$('status').textContent=t};
 const ISTRE=/\bist\b|ist-|iststärke|ist stärke|besetzt|planerisch|im dienst/i;
 
@@ -397,7 +464,7 @@ function yearStats(y){
 
 
 /* ---------- Speicher ---------- */
-const PRE={plan:'plans',tn:'tn',fvd:'fvd',aus:'aus',req:'req'};
+const PRE={plan:'plans',tn:'tn',fvd:'fvd',aus:'aus',req:'req',log:'log'};
 const store={db:null,base:'',q:{},pending:new Set(),
   local(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch{return null}},
   saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch{}},
@@ -665,9 +732,17 @@ function involvesMe(e){const s=surname();if(!s)return false;return (' '+normName
 /* ---------- Anfragen (merken / buchen) ---------- */
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const reqs=()=>Object.values(B().req||{});
+/* ---------- Verlauf ---------- */
+const LOGT={upload:'Upload',del:'Gelöscht',req:'Merkliste',book:'Buchung',ack:'Abgleich',set:'Einstellung'};
+const LOGG={all:null,up:['upload','del'],ts:['req','book'],ack:['ack'],set:['set']};
+function log(type,text,dates,detail){const id=rid(),b=B();(b.log=b.log||{})[id]={id,t:Date.now(),type,text,dates:(dates||[]).filter(Boolean),...(detail?{detail}:{})};store.put('log_'+id)}
+const logs=()=>Object.values(B().log||{}).reverse().sort((a,b)=>b.t-a.t);
+const tstr=t=>{const d=new Date(t);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+', '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const rdates=r=>[r.date,r.dateB].filter(Boolean);
+const editTxt=es=>(es||[]).map(e=>`${e.name} ${dlab(pd(e.date))}: ${e.from||'leer'} → ${e.to||'leer'}`).join(' · ');
 const reqsOn=date=>reqs().filter(r=>r.date===date);
-function addReq(o){const id=rid();B().req[id]={id,status:'gemerkt',t:Date.now(),...o};store.put('req_'+id);return id}
-function delReq(id){delete B().req[id];store.put('req_'+id)}
+function addReq(o){const id=rid(),r=B().req[id]={id,status:'gemerkt',t:Date.now(),...o};store.put('req_'+id);if(r.type!=='korr')log('req','Gemerkt: '+describe(r),rdates(r));return id}
+function delReq(id,why){const r=B().req[id];if(r&&why)log(r.type==='korr'?'book':'req',why+': '+describe(r),rdates(r));delete B().req[id];store.put('req_'+id)}
 function findReq(o){return reqs().find(r=>r.status==='gemerkt'&&r.date===o.date&&r.type===o.type&&(r.partner||'')===(o.partner||'')&&(r.dateB||'')===(o.dateB||''))}
 const DEFCODE={frei:'ÜA',verf:'VF'};
 function edits(r,code){
@@ -702,10 +777,11 @@ function describe(r,ich){
 function book(id,code){
   const r=B().req[id];if(!r)return;const why=invalid(r);if(why){status(why);return}
   touch();r.edits=edits(r,code);r.code=code||'';r.status='gebucht';r.booked=Date.now();
-  for(const o of reqsOn(r.date))if(o.id!==id&&o.status==='gemerkt')delReq(o.id);
+  log('book',(r.type==='korr'?'Eintrag korrigiert: ':'Gebucht: ')+describe(r)+(r.code?' Eintrag für dich: '+r.code+'.':''),rdates(r),editTxt(r.edits));
+  for(const o of reqsOn(r.date))if(o.id!==id&&o.status==='gemerkt')delReq(o.id,'Verworfen, weil ein anderer Ansatz gebucht wurde');
   store.put('req_'+id);renderAll();
 }
-function unbook(id){const r=B().req[id];if(!r)return;if(r.type==='korr'){delReq(id)}else{r.status='gemerkt';delete r.edits;delete r.booked;store.put('req_'+id)}renderAll()}
+function unbook(id){const r=B().req[id];if(!r)return;if(r.type==='korr'){delReq(id,'Korrektur zurückgenommen')}else{log('book','Buchung zurückgenommen: '+describe(r),rdates(r),editTxt(r.edits));r.status='gemerkt';delete r.edits;delete r.booked;store.put('req_'+id)}renderAll()}
 
 /* ---------- Tauschen ---------- */
 const TSL={frei:'Frei möglich',knapp:'Knapp möglich',verf:'Verfüger nötig',unter:'Schon unter Soll',x:'Soll fehlt'};
@@ -745,12 +821,11 @@ function mkBox(r,withOpen){
 }
 function renderTausch(){
   const {y,m}=view,p=D().plans[key(y,m)],me=planMe(p),L=$('tsList'),T=$('tsDet');
-  $('tsH').textContent='Frei nehmen und tauschen · '+MN[m-1]+' '+y;
   const q=Math.ceil(m/3),sq=B().set.sollQ?.[y+'-'+q]||'';
   $('tsTools').innerHTML=`<label>Soll-Stärke Q${q} ${y}<input id="tsSoll" type="number" min="0" max="200" inputmode="numeric" value="${esc(sq)}" style="width:6em"></label>${me?.role?`<label class="chk"><input type="checkbox" id="tsRole"${view.tsRole?' checked':''}>nur gleiche Funktion (${esc(me.role)})</label>`:''}`;
   if(!p||!me){L.innerHTML='<p class="mute">Lade zuerst den Dienstplan für diesen Monat hoch und wähle deine Zeile.</p>';T.hidden=true;return}
   const t0=today0(),days=[];for(let d=1;d<=dim(y,m);d++)if(isDuty(me.shifts[d])&&new Date(y,m-1,d)>=t0)days.push(tausch(y,m,d));
-  if(!days.length){L.innerHTML='<p class="mute">In diesem Monat hast du ab heute keine 24-h-Dienste mehr. Blättere im Kalender oben zum nächsten Monat.</p>';T.hidden=true;return}
+  if(!days.length){L.innerHTML='<p class="mute">In diesem Monat hast du ab heute keine 24-h-Dienste mehr. Blättere oben zum nächsten Monat.</p>';T.hidden=true;return}
   if(!days.some(x=>x.d===view.ts))view.ts=days[0].d;
   L.innerHTML=days.map(x=>{const n=reqsOn(x.date).filter(r=>r.status==='gemerkt').length;return `<button class="trow${x.d===view.ts?' sel':''}" data-ts="${x.d}"><span><b>${dlab(x.A)}</b></span><span>${x.ist}${x.soll?'/'+x.soll:''}</span><span><span class="ts ts-${x.st}">${TSL[x.st]}</span></span><small>${n?'<b>'+n+' gemerkt</b> · ':''}${x.partners.length} 1:1 · ${x.verf.length} Verf.</small></button>`}).join('');
   const x=days.find(z=>z.d===view.ts);T.hidden=false;
@@ -791,11 +866,10 @@ function compare(y,m){
   return {rows,byDay,bad:B2.length,open:B2.filter(r=>!r.ack).length,mk:B2.filter(r=>r.ack?.s==='m').length,q:B2.filter(r=>r.ack?.s==='q').length,pc,ec,hrs,src:t.src,meta:t.meta||{}};
 }
 const STL={krank:'Krank statt Dienst (zählt)',ok:'Stimmt',fehlt:'Fehlt im Nachweis',extra:'Nicht im Dienstplan',abw:'Abweichend'};
-function setAck(y,m,d,s){const k=key(y,m),t=B().tn[k];if(!t)return;t.acks={...(t.acks||{})};if(s)t.acks[d]={...(t.acks[d]||{}),s,t:Date.now()};else delete t.acks[d];saveTn(k);renderAll()}
+function setAck(y,m,d,s){const k=key(y,m),t=B().tn[k];if(!t)return;const dt=new Date(y,m-1,d);log('ack','Zeitnachweis '+dlong(dt)+': '+(s==='q'?'quittiert':s==='m'?'gemerkt':'zurückgenommen'),[ds(dt)]);t.acks={...(t.acks||{})};if(s)t.acks[d]={...(t.acks[d]||{}),s,t:Date.now()};else delete t.acks[d];saveTn(k);renderAll()}
 function renderCmp(){
   const {y,m}=view,c=compare(y,m),el=$('cmp');
-  $('cmpH').textContent='Abgleich '+MN[m-1]+' '+y;
-  if(!c){el.innerHTML=`<div class="empty dz" id="dzTn"><p><b>Noch kein Zeitnachweis für ${MN[m-1]}.</b></p><p class="mute">Zeitnachweis (PDF oder CSV) hierher ziehen oder oben hochladen. Er wird automatisch dem richtigen Monat zugeordnet.</p></div>`;return}
+  if(!c){el.innerHTML=`<div class="empty dz" id="dzTn"><p><b>Noch kein Zeitnachweis für ${MN[m-1]}.</b></p><p class="mute">Lade ihn als PDF oder CSV hoch, er wird automatisch dem richtigen Monat zugeordnet.</p><p><label class="btn pri" for="fTn">Zeitnachweis hochladen</label></p></div>`;return}
   if(!myShifts(y,m)){el.innerHTML='<p>Zeitnachweis ist da, aber für diesen Monat fehlt der Dienstplan.</p>';return}
   const rows=view.onlyBad?c.rows.filter(r=>r.bad):c.rows;
   const v=!c.bad?'Alles stimmt':c.open?c.open+' offene'+(c.open>1?' Fehler':'r Fehler'):c.mk?c.mk+' gemerkt – noch zu klären':'Alles geklärt';
@@ -891,7 +965,8 @@ function renderDayDlg(){
     <div class="box"><h3>Ausbildung</h3>${au.length?[['morgens','Morgens'],['nachmittags','Nachmittags'],['','Ganztägig / ohne Zeit']].filter(([k])=>auG[k].length).map(([k,l])=>`<p style="margin:6px 0 2px;font-weight:700">${l}</p><ul>${auG[k].map(li).join('')}</ul>`).join(''):`<p class="mute">${D().aus[key(y,m)]?'Keine Ausbildung an diesem Tag.':'Noch kein Ausbildungsplan für diesen Monat.'}</p>`}</div>
   </div>
   <div class="box"><h3>Kollegen</h3>${order.length?`<ul>${order.map(c=>{const i=ci(c),g=groups[c];return off(i.cat)?`<li><span class="chip k-${i.cat}">${esc(c)}</span><details><summary>${g.length} ${esc(CATS[i.cat])}</summary>${g.map(e=>esc(e.name)+(e.role?' ('+esc(e.role)+')':'')).join(' · ')}</details></li>`:`<li><span class="chip k-${i.cat}">${esc(c)}</span><span>${g.length>1?'<b>'+g.length+'</b> · ':''}${g.map(e=>esc(e.name)+(e.role?' ('+esc(e.role)+')':'')).join(' · ')}</span></li>`}).join('')}</ul>`:'<p class="mute">Keine Einträge.</p>'}</div>
-  <div class="box"><h3>Eintrag korrigieren</h3><p class="mute" style="margin-top:0">Ändert nur deinen Kalender, der Grundplan bleibt erhalten. Zurücknehmen kannst du das in der Merkliste.</p><div class="frow"><label>Neuer Eintrag<input id="myCode" value="${esc(mine)}" autocomplete="off" style="width:8em"></label><button id="saveCode">Speichern</button></div></div>`;
+  ${(()=>{const L=logs().filter(l=>l.dates?.includes(ds(t)));return L.length?`<div class="box"><h3>Verlauf für diesen Tag</h3><ul>${L.slice(0,12).map(l=>`<li><span class="w mute" style="min-width:9em;font-weight:400;font-size:14px">${tstr(l.t)}</span><span>${esc(l.text)}</span></li>`).join('')}</ul></div>`:''})()}
+  <div class="box"><h3>Eintrag korrigieren</h3><p class="mute" style="margin-top:0">Ändert nur deinen Kalender, der Grundplan bleibt erhalten. Zurücknehmen kannst du das auf der Seite Tauschen in der Merkliste.</p><div class="frow"><label>Neuer Eintrag<input id="myCode" value="${esc(mine)}" autocomplete="off" style="width:8em"></label><button id="saveCode">Speichern</button></div></div>`;
 }
 function renderMonths(){
   const {ms}=yearStats(view.y),mx=Math.max(12,...ms.map(r=>r.total));
@@ -900,11 +975,11 @@ function renderMonths(){
 function renderMk(){
   const g=reqs().filter(r=>r.status==='gemerkt').sort((a,b)=>a.date<b.date?-1:1),bk=reqs().filter(r=>r.status==='gebucht').sort((a,b)=>a.date<b.date?-1:1);
   const tm=[];for(const [k,t] of Object.entries(D().tn))for(const [d,a] of Object.entries(t.acks||{}))if(a.s==='m')tm.push({k,d:+d,a});
-  $('merkliste').hidden=!g.length&&!bk.length&&!tm.length;
+  tm.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:a.d-b.d);
   const by={};for(const r of g)(by[r.date]=by[r.date]||[]).push(r);
-  $('mkList').innerHTML=`<div><h3>Gemerkte Ansätze</h3>${Object.keys(by).length?Object.entries(by).map(([d,rs])=>`<p style="margin:14px 0 0;font-weight:700">Frei am ${dlong(pd(d))}</p>${rs.map(r=>mkBox(r,true)).join('')}`).join(''):'<p class="mute">Nichts gemerkt.</p>'}</div>
-  <div><h3>Gebucht</h3>${bk.length?bk.map(r=>mkBox(r,true)).join(''):'<p class="mute">Noch nichts gebucht.</p>'}</div>
-  <div><h3>Zeitnachweis – gemerkt</h3>${tm.length?`<ul class="list">${tm.map(x=>`<li><div><b>${dlong(new Date(+x.k.slice(0,4),+x.k.slice(5)-1,x.d))}</b><br><small class="mute">${esc(x.a.note||'ohne Notiz')}</small></div><span class="acts"><button class="ghost sm" data-gotn="${x.k}">Öffnen</button></span></li>`).join('')}</ul>`:'<p class="mute">Keine gemerkten Punkte.</p>'}</div>`;
+  $('mkList').innerHTML=`<div><h3>Gemerkte Ansätze</h3>${Object.keys(by).length?Object.entries(by).map(([d,rs])=>`<p style="margin:14px 0 0;font-weight:700">Frei am ${dlong(pd(d))}</p>${rs.map(r=>mkBox(r,true)).join('')}`).join(''):'<p class="mute">Nichts gemerkt. Wähle oben einen Dienst und merk dir passende Möglichkeiten.</p>'}</div>
+  <div><h3>Gebucht</h3>${bk.length?bk.map(r=>mkBox(r,true)).join(''):'<p class="mute">Noch nichts gebucht.</p>'}</div>`;
+  $('tnMk').innerHTML=tm.length?`<ul class="list">${tm.map(x=>`<li><div><b>${dlong(new Date(+x.k.slice(0,4),+x.k.slice(5)-1,x.d))}</b><br><small class="mute">${esc(x.a.note||'ohne Notiz')}</small></div><span class="acts"><button class="ghost sm" data-gotn="${x.k}">Öffnen</button></span></li>`).join('')}</ul>`:'<p class="mute">Keine gemerkten Punkte.</p>';
 }
 function renderCodes(){
   const cnt={};
@@ -917,13 +992,55 @@ function renderCodes(){
 }
 function renderLists(){
   const lab=k=>{const [y,m]=k.split('-');return MN[+m-1]+' '+y};
-  const L=(id,obj,pre,sub)=>{const ks=Object.keys(obj).sort().reverse();$(id).innerHTML=ks.length?ks.map(k=>`<li><div><b>${lab(k)}</b><br><small class="mute">${sub(obj[k])}</small></div><span class="acts"><button class="ghost sm" data-open="${k}">Öffnen</button><button class="ghost sm" data-del="${pre}_${k}">Löschen</button></span></li>`).join(''):'<li class="mute">Noch nichts hochgeladen.</li>'};
+  const L=(id,obj,pre,sub)=>{const ks=Object.keys(obj).sort().reverse();$(id).innerHTML=ks.length?ks.map(k=>`<li><div><b>${lab(k)}</b><br><small class="mute">${sub(obj[k])}</small></div><span class="acts"><button class="ghost sm" data-open="${pre}:${k}">Öffnen</button><button class="ghost sm" data-del="${pre}_${k}">Löschen</button></span></li>`).join(''):'<li class="mute">Noch nichts hochgeladen.</li>'};
   L('planList',B().plans,'plan',p=>`${p.employees.length} Personen · ${esc(p.src||'')}${p.me?' · du: '+esc(p.me):''}`);
   L('tnList',B().tn,'tn',t=>`${t.entries.length} Einträge · ${esc(t.src||'')}`);
   L('fvdList',B().fvd,'fvd',t=>`${t.entries.length} Einträge · ${esc(t.src||'')}`);
   L('ausList',B().aus,'aus',t=>`${t.entries.length} Einträge · ${esc(t.src||'')}`);
 }
-function renderAll(){renderCal();renderMk();renderTausch();renderCmp();renderCount();renderMonths();renderCodes();renderLists();if($('dayDlg').open&&view.day)renderDayDlg();$('demoBar').style.display=demo?'block':'none'}
+function monthStats(y,m){
+  const sh=myShifts(y,m);if(!sh)return null;
+  const r={dienst:0,td:0,u:0,ba:0,krank:0,df:0,tf:0,t24:0,zt:0,total:0,hrs:null};
+  for(const c of Object.values(sh)){const k=ck(c),i=ci(c);r.total+=i.w;
+    if(k==='TD')r.td++;else if(i.cat==='dienst')r.dienst++;
+    if(i.cat==='urlaub')r.u++;if(i.cat==='krank')r.krank++;if(k==='BA'||k==='RM')r.ba++;if(k==='DF')r.df++;
+    if(k==='TF'||k==='VF')r.tf++;if(k==='T24'||k==='V24')r.t24++;}
+  for(let d=1;d<=dim(y,m);d++)if(extraOn('fvd',new Date(y,m-1,d)).some(involvesMe))r.zt++;
+  const t=D().tn[key(y,m)];if(t)r.hrs=t.entries.reduce((a,e)=>a+(+e.hours||0),0);
+  return r;
+}
+function renderStats(){
+  const y=view.y,C=[['dienst','24h-Dienste'],['td','TD'],['u','Urlaub'],['ba','BA/RM'],['krank','Krank'],['df','DF'],['tf','Frei getauscht'],['t24','Dienst getauscht'],['zt','Zentrale'],['total','Zählt'],['hrs','Stunden']];
+  $('stH').textContent='Monat für Monat '+y;$('stCH').textContent='Kürzel '+y;
+  const sum={};let any=false,hrsAny=false;
+  const rows=MN.map((n,i)=>{const r=monthStats(y,i+1);if(!r)return `<tr><td>${n}</td><td class="no" colspan="${C.length}">kein Plan</td></tr>`;any=true;
+    for(const [k] of C){if(r[k]!=null){sum[k]=(sum[k]||0)+r[k];if(k==='hrs')hrsAny=true}}
+    return `<tr class="${y===now.getFullYear()&&i===now.getMonth()?'cur':''}"><td>${n}</td>${C.map(([k])=>`<td>${r[k]==null?'–':k==='hrs'?fh(r[k]):fmt(r[k])}</td>`).join('')}</tr>`});
+  $('stTab').innerHTML=any?`<table class="stt"><thead><tr><th>Monat</th>${C.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody><tfoot><tr><td>Summe</td>${C.map(([k])=>`<td>${k==='hrs'?(hrsAny?fh(sum.hrs):'–'):fmt(sum[k]||0)}</td>`).join('')}</tr></tfoot></table>`:`<p class="mute">Für ${y} ist noch kein Dienstplan hochgeladen.</p>`;
+  const cnt={};for(let m=1;m<=12;m++){const sh=myShifts(y,m);if(sh)for(const c of Object.values(sh)){const k=ck(c);cnt[k]=(cnt[k]||0)+1}}
+  const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  $('stCodes').innerHTML=ks.length?ks.map(k=>{const x=ci(k);return `<span><span class="chip k-${x.cat}">${esc(k)}</span><b>${cnt[k]}×</b><small class="mute">${esc(CATS[x.cat])}${x.w?' · zählt '+(x.w===1?'voll':fmt(x.w)):''}</small></span>`}).join(''):'<p class="mute">Noch keine Kürzel.</p>';
+}
+function renderLog(){
+  const f=LOGG[view.logF]||null,all=logs(),ls=all.filter(l=>!f||f.includes(l.type));
+  $('logN').textContent=all.length?all.length+' Einträge insgesamt':'';
+  $('logList').innerHTML=ls.length?ls.slice(0,view.logN).map(l=>`<li><div><small class="mute"><span class="lt">${esc(LOGT[l.type]||l.type)}</span>${tstr(l.t)}</small><br>${esc(l.text)}${l.detail?`<br><small class="mute">${esc(l.detail)}</small>`:''}</div>${l.dates?.[0]?`<span class="acts"><button class="ghost sm" data-goday="${esc(l.dates[0])}">Tag öffnen</button></span>`:''}</li>`).join('')+(ls.length>view.logN?`<li><button class="ghost sm" id="logMore">Ältere anzeigen</button></li>`:''):'<li class="mute">Noch keine Änderungen festgehalten. Ab jetzt landet hier jeder Upload, jeder Tausch und jede Korrektur.</li>';
+}
+function renderBadges(){
+  const n=reqs().filter(r=>r.status==='gemerkt').length;$('bdTs').textContent=n||'';
+  let o=0;for(const k of Object.keys(D().tn)){const c=compare(+k.slice(0,4),+k.slice(5));if(c)o+=c.open}$('bdCmp').textContent=o||'';
+  for(const el of document.querySelectorAll('.mlbl'))el.textContent=MN[view.m-1]+' '+view.y;
+}
+function renderAll(){renderCal();renderMk();renderTausch();renderCmp();renderCount();renderMonths();renderCodes();renderLists();renderStats();renderLog();renderBadges();if($('dayDlg').open&&view.day)renderDayDlg();$('demoBar').style.display=demo?'block':'none'}
+const PAGES=['uebersicht','tauschen','abgleich','statistik','uploads','verlauf','einstellungen'];
+const fromHash=()=>{const h=decodeURIComponent((location.hash||'').slice(1));return PAGES.includes(h)?h:'uebersicht'};
+function nav(p,push=true){
+  if(!PAGES.includes(p))p='uebersicht';
+  for(const x of PAGES)$('p-'+x).hidden=x!==p;
+  for(const a of document.querySelectorAll('#tabs a')){if(a.dataset.page===p){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')}
+  if(push&&fromHash()!==p){try{history.pushState(null,'','#'+p)}catch{}}
+  window.scrollTo(0,0);
+}
 function pickView(){
   const ks=Object.keys(B().plans).sort();if(!ks.length)return;
   if(B().plans[key(view.y,view.m)])return;
@@ -1033,27 +1150,39 @@ async function reread(){
   }catch(e){dmsg(e?.code==='rate_limited'?'KI ist gerade ausgelastet – bitte später erneut versuchen.':e?.code==='not_granted'?'KI wurde nicht freigegeben.':'KI-Auslesen fehlgeschlagen: '+(e?.message||e))}
   $('dAi').disabled=false;renderImp();
 }
+function logUp(kind,L){
+  const lab=k=>MN[+k.slice(5)-1]+' '+k.slice(0,4),ks=L.map(x=>x.k).sort(),src=[...new Set(L.map(x=>x.src))].join(', ');
+  const span=ks.length===1?lab(ks[0]):lab(ks[0])+' bis '+lab(ks[ks.length-1])+' ('+ks.length+' Monate)';
+  const nw=L.filter(x=>!x.old).length,rp=L.length-nw;
+  const what=!rp?'hochgeladen':!nw?'ersetzt':nw+' neu, '+rp+' ersetzt';
+  const det=[kind==='plan'&&B().set.me?'Deine Zeile: '+B().set.me:'',...L.filter(x=>x.note).map(x=>x.note)].filter(Boolean).join(' · ');
+  log('upload',KL[kind]+' '+span+' '+what+' ('+src+')',[],det);
+}
 function commit(){
-  let first=null;const kind0=imp.kind;
+  let first=null;const kind0=imp.kind,UL=[];
   if(imp.kind==='plan'){
     imp.items.forEach((it,i)=>{
       if(!$('ic'+i)?.checked)return;
       const y=+$('iy'+i).value,m=+$('im'+i).value,me=$('ie'+i).value;if(!y||!m)return;
-      const k=key(y,m);S.plans[k]={y,m,me,employees:it.employees,staffing:it.staffing,legend:it.legend||{},src:it.src,method:it.method,saved:S.plans[k]?.saved||Date.now(),updated:Date.now()};
+      const k=key(y,m),old=S.plans[k],om=old?.employees.find(e=>e.name===(old.me||me));let nch=0;if(om){const nm=it.employees.find(e=>e.name===me);for(let d=1;d<=dim(y,m);d++)if((om.shifts[d]||'')!==(nm?.shifts[d]||''))nch++}
+      UL.push({k,old:!!old,src:it.src,note:old?MN[m-1]+': '+(nch?nch+' deiner Einträge anders als vorher':'deine Einträge unverändert'):''});
+      S.plans[k]={y,m,me,employees:it.employees,staffing:it.staffing,legend:it.legend||{},src:it.src,method:it.method,saved:S.plans[k]?.saved||Date.now(),updated:Date.now()};
       savePlan(k);if(me)S.set.me=me;first=first||k;
     });
     saveSet();
   }else if(imp.kind==='tn'){
-    imp.items.forEach((it,i)=>{if(!$('ic'+i)?.checked)return;const k=key(it.y,it.m);S.tn[k]={entries:it.entries,meta:it.meta||{},src:it.src,method:it.method,saved:Date.now(),acks:S.tn[k]?.acks||{}};saveTn(k);first=first||k});
+    imp.items.forEach((it,i)=>{if(!$('ic'+i)?.checked)return;const k=key(it.y,it.m);UL.push({k,old:!!S.tn[k],src:it.src});S.tn[k]={entries:it.entries,meta:it.meta||{},src:it.src,method:it.method,saved:Date.now(),acks:S.tn[k]?.acks||{}};saveTn(k);first=first||k});
   }else{
-    const kd=imp.kind;imp.items.forEach((it,i)=>{if(!$('ic'+i)?.checked)return;const k=key(it.y,it.m);S[kd][k]={entries:it.entries,src:it.src,method:it.method,saved:Date.now()};store.put(kd+'_'+k);first=first||k});
+    const kd=imp.kind;imp.items.forEach((it,i)=>{if(!$('ic'+i)?.checked)return;const k=key(it.y,it.m);UL.push({k,old:!!S[kd][k],src:it.src});S[kd][k]={entries:it.entries,src:it.src,method:it.method,saved:Date.now()};store.put(kd+'_'+k);first=first||k});
   }
+  if(UL.length)logUp(kind0,UL);
   $('dlg').close();imp=null;
   if(first){demo=null;view.y=+first.slice(0,4);view.m=+first.slice(5);view.day=null}
   renderAll();
-  if(first)$(kind0==='tn'?'abgleich':'kalender').scrollIntoView({block:'start'});
+  if(first)nav(kind0==='tn'?'abgleich':'uebersicht');
 }
 
+const KL={plan:'Dienstplan',tn:'Zeitnachweis',fvd:'FvD-Plan',aus:'Ausbildungsplan'};
 function groupExtra(entries,src,method,kind){const g={};for(const e of entries){const k=e.date.slice(0,7);(g[k]=g[k]||[]).push(e)}return Object.keys(g).sort().map(k=>({y:+k.slice(0,4),m:+k.slice(5),entries:g[k].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.slot||'z')<(b.slot||'z')?-1:1),src,method,kind}))}
 async function importExtra(kind,files){
   const srcs=[],items=[];
@@ -1075,7 +1204,7 @@ async function importExtra(kind,files){
 function makeDemo(){
   const y=now.getFullYear(),me='Neumann K.';
   const names=['Becker J.','Wolf L.','Schmitt T.','Hoffmann S.','Krüger M.','Lange M.','Braun E.','Vogel N.','Fuchs P.','Roth A.','Graf L.','Peters J.','Kaiser F.','Busch O.','Arnold H.','Jung C.','Haas R.','Kuhn D.','Sauer B.','Lorenz G.'];
-  const all=[me,...names],d={plans:{},tn:{},fvd:{},aus:{},req:{},set:{me,target:104,soll:0,sollQ:{},codes:{}}};
+  const all=[me,...names],d={plans:{},tn:{},fvd:{},aus:{},req:{},log:{},set:{me,target:104,soll:0,sollQ:{},codes:{}}};
   for(let q=1;q<=4;q++){d.set.sollQ[y+'-'+q]=6;d.set.sollQ[(y+1)+'-'+q]=6}
   const start=new Date(y,0,1);
   for(const yy of [y,y+1])for(let m=1;m<=12;m++){
@@ -1104,6 +1233,7 @@ function makeDemo(){
   const pm=cm===1?12:cm-1,py=cm===1?y-1:y,ps=d.plans[key(py,pm)]?.employees[0].shifts;
   if(ps){const en=[];let skip=true;for(const [dd,c] of Object.entries(ps)){if(c!=='24h'&&c!=='U')continue;if(c==='24h'&&skip&&+dd>8){skip=false;continue}en.push({date:py+'-'+pad(pm)+'-'+pad(+dd),code:c==='U'?'U':'24h',category:c==='U'?'urlaub':'dienst',start:c==='U'?'':'07:00',end:c==='U'?'':'07:00',hours:c==='U'?null:24})}
     d.tn[key(py,pm)]={entries:en,src:'Zeitnachweis-Beispiel.pdf',method:'raster',acks:{}}}
+  const t0=Date.now();[['upload','Dienstplan Januar '+y+' bis Februar '+(y+1)+' hochgeladen (Beispiel.pdf)',[],'Deine Zeile: '+me,-3*864e5],['upload','FvD-Plan '+MN[cm-1]+' '+y+' hochgeladen (FvD-Beispiel.pdf)',[],'',-2*864e5],['upload','Ausbildungsplan '+MN[cm-1]+' '+y+' hochgeladen (Ausbildung-Beispiel.pdf)',[],'',-2*864e5+6e4],['set','Soll-Stärke '+y+': 6 je Quartal',[],'',-2*864e5+12e4],['upload','Zeitnachweis '+MN[pm-1]+' '+py+' hochgeladen (Zeitnachweis-Beispiel.pdf)',[],'',-864e5]].forEach(([type,text,dates,detail,dt],i)=>{d.log['demo'+i]={id:'demo'+i,t:t0+dt,type,text,dates,...(detail?{detail}:{})}});
   return d;
 }
 
@@ -1114,6 +1244,8 @@ $('fTn').addEventListener('change',e=>{const f=[...e.target.files];e.target.valu
 $('fFvd').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)importExtra('fvd',f)});
 $('fAus').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)importExtra('aus',f)});
 $('yPrev').onclick=()=>go(view.y-1,view.m);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-page]');if(!a)return;e.preventDefault();nav(a.dataset.page)});
+addEventListener('popstate',()=>nav(fromHash(),false));addEventListener('hashchange',()=>nav(fromHash(),false));
 $('yNext').onclick=()=>go(view.y+1,view.m);
 $('mPrev').onclick=()=>view.m===1?go(view.y-1,12):go(view.y,view.m-1);
 $('mNext').onclick=()=>view.m===12?go(view.y+1,1):go(view.y,view.m+1);
@@ -1121,34 +1253,39 @@ $('mToday').onclick=()=>go(now.getFullYear(),now.getMonth()+1);
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.c');if(!b)return;view.day=+b.dataset.d;renderDayDlg();$('dayDlg').showModal()});
 $('dayX').onclick=()=>$('dayDlg').close();
 $('dayDlg').addEventListener('click',e=>{if(e.target===$('dayDlg'))$('dayDlg').close()});
-$('dayB').addEventListener('change',e=>{if(e.target.id==='pickMe'&&e.target.value){const k=key(view.y,view.m);B().plans[k].me=e.target.value;B().set.me=e.target.value;savePlan(k);saveSet();renderAll()}});
+$('dayB').addEventListener('change',e=>{if(e.target.id==='pickMe'&&e.target.value){const k=key(view.y,view.m);log('set','Deine Zeile im Dienstplan '+MN[view.m-1]+' '+view.y+': '+e.target.value);B().plans[k].me=e.target.value;B().set.me=e.target.value;savePlan(k);saveSet();renderAll()}});
 $('dayB').addEventListener('click',e=>{
-  if(e.target.id==='goTs'){view.ts=view.day;$('dayDlg').close();renderTausch();$('tausch').scrollIntoView({block:'start'});return}
-  if(e.target.id==='saveCode'){const v=$('myCode').value.trim(),t=new Date(view.y,view.m-1,view.day),cur=myShifts(view.y,view.m)?.[view.day]||'';if(v===cur)return;const id=addReq({type:'korr',date:ds(t),from:cur,to:v});book(id);status('Eintrag geändert – zurücknehmen kannst du ihn in der Merkliste.')}
+  if(e.target.id==='goTs'){view.ts=view.day;$('dayDlg').close();renderTausch();nav('tauschen');return}
+  if(e.target.id==='saveCode'){const v=$('myCode').value.trim(),t=new Date(view.y,view.m-1,view.day),cur=myShifts(view.y,view.m)?.[view.day]||'';if(v===cur)return;const id=addReq({type:'korr',date:ds(t),from:cur,to:v});book(id);status('Eintrag geändert – zurücknehmen kannst du ihn unter Tauschen in der Merkliste.')}
 });
-$('mBars').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(!b)return;go(view.y,+b.dataset.m);$('kalender').scrollIntoView({block:'start'})});
+$('mBars').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(!b)return;go(view.y,+b.dataset.m);nav('uebersicht')});
 $('tsList').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;view.ts=+b.dataset.ts;renderTausch();if(innerWidth<900)$('tsDet').scrollIntoView({block:'start',behavior:'smooth'})});
-$('tsTools').addEventListener('change',e=>{if(e.target.id==='tsRole'){view.tsRole=e.target.checked;renderTausch()}else if(e.target.id==='tsSoll'){const st=B().set;st.sollQ={...(st.sollQ||{})};const v=+e.target.value,k=view.y+'-'+Math.ceil(view.m/3);if(v>0)st.sollQ[k]=v;else delete st.sollQ[k];saveSet();renderAll()}});
+$('tsTools').addEventListener('change',e=>{if(e.target.id==='tsRole'){view.tsRole=e.target.checked;renderTausch()}else if(e.target.id==='tsSoll'){const st=B().set;st.sollQ={...(st.sollQ||{})};const v=+e.target.value,k=view.y+'-'+Math.ceil(view.m/3),o=st.sollQ[k];if(v>0)st.sollQ[k]=v;else delete st.sollQ[k];if((o||0)!==(v||0))log('set','Soll-Stärke Q'+k.slice(5)+' '+view.y+': '+(o||'–')+' → '+(v||'–'));saveSet();renderAll()}});
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const dsx=t.dataset;
-  if(dsx.mk){const date=ds(new Date(view.y,view.m-1,view.ts)),o={date,type:dsx.mk,...(dsx.p?{partner:dsx.p}:{}),...(dsx.b?{dateB:dsx.b}:{})};const ex=findReq(o);if(ex)delReq(ex.id);else addReq(o);renderAll();return}
+  if(dsx.nav){const n=+dsx.nav,mm=view.m+n;if(!n)go(now.getFullYear(),now.getMonth()+1);else if(mm<1)go(view.y-1,12);else if(mm>12)go(view.y+1,1);else go(view.y,mm);return}
+  if(dsx.ynav){go(view.y+ +dsx.ynav,view.m);return}
+  if(dsx.goday){const t2=pd(dsx.goday);go(t2.getFullYear(),t2.getMonth()+1);nav('uebersicht');if(D().plans[key(view.y,view.m)]){view.day=t2.getDate();renderDayDlg();$('dayDlg').showModal()}return}
+  if(dsx.mk){const date=ds(new Date(view.y,view.m-1,view.ts)),o={date,type:dsx.mk,...(dsx.p?{partner:dsx.p}:{}),...(dsx.b?{dateB:dsx.b}:{})};const ex=findReq(o);if(ex)delReq(ex.id,'Nicht mehr gemerkt');else addReq(o);renderAll();return}
   if(dsx.book){book(dsx.book,$('code-'+dsx.book)?.value);return}
-  if(dsx.rm){delReq(dsx.rm);renderAll();return}
+  if(dsx.rm){delReq(dsx.rm,'Entfernt');renderAll();return}
   if(dsx.unbook){unbook(dsx.unbook);return}
-  if(dsx.goreq){const t2=pd(dsx.goreq);view.y=t2.getFullYear();view.m=t2.getMonth()+1;view.ts=t2.getDate();renderAll();$('tausch').scrollIntoView({block:'start'});return}
-  if(dsx.gotn){go(+dsx.gotn.slice(0,4),+dsx.gotn.slice(5));view.onlyBad=true;renderCmp();$('abgleich').scrollIntoView({block:'start'});return}
+  if(dsx.goreq){const t2=pd(dsx.goreq);view.y=t2.getFullYear();view.m=t2.getMonth()+1;view.ts=t2.getDate();renderAll();nav('tauschen');return}
+  if(dsx.gotn){go(+dsx.gotn.slice(0,4),+dsx.gotn.slice(5));view.onlyBad=true;renderCmp();nav('abgleich');return}
   if(dsx.copy){const txt=copyText(dsx.copy);try{await navigator.clipboard.writeText(txt);t.textContent='Kopiert ✓'}catch{$('cpTxt')?.select();t.textContent='Text markiert – jetzt kopieren'}return}
   if(dsx.ack){const d=+dsx.d;setAck(view.y,view.m,d,dsx.ack==='x'?null:dsx.ack);return}
-  if(dsx.open){const k=dsx.open;go(+k.slice(0,4),+k.slice(5));$('kalender').scrollIntoView({block:'start'});return}
+  if(dsx.open){const [pre,k]=dsx.open.split(':');go(+k.slice(0,4),+k.slice(5));nav(pre==='tn'?'abgleich':'uebersicht');return}
+  if(t.id==='logMore'){view.logN+=200;renderLog();return}
   if(dsx.del){if(dsx.sure!=='1'){dsx.sure='1';t.textContent='Wirklich löschen?';setTimeout(()=>{if(t.isConnected){dsx.sure='';t.textContent='Löschen'}},4000);return}
-    const k=dsx.del,i=k.indexOf('_');delete B()[PRE[k.slice(0,i)]][k.slice(i+1)];store.put(k);renderAll()}
+    const k=dsx.del,i=k.indexOf('_'),pre=k.slice(0,i),mk=k.slice(i+1);log('del',KL[pre]+' '+MN[+mk.slice(5)-1]+' '+mk.slice(0,4)+' gelöscht'+(B()[PRE[pre]][mk]?.src?' ('+B()[PRE[pre]][mk].src+')':''));delete B()[PRE[pre]][mk];store.put(k);renderAll()}
 });
-$('cmp').addEventListener('change',e=>{if(e.target.id==='onlyBad'){view.onlyBad=e.target.checked;renderCmp()}else if(e.target.dataset.note){const d=+e.target.dataset.note,k=key(view.y,view.m),t=B().tn[k];if(t?.acks?.[d]){t.acks={...t.acks,[d]:{...t.acks[d],note:e.target.value.trim()}};saveTn(k);renderMk()}}});
-$('codeList').addEventListener('change',e=>{const c=B().set.codes;const k=e.target.dataset.k,kw=e.target.dataset.w;if(k){const cat=e.target.value;c[k]={cat,w:cat==='dienst'||cat==='urlaub'||cat==='krank'?(DEFW[k]??1):0}}else if(kw){c[kw]={cat:ci(kw).cat,w:+e.target.value}}else return;saveSet();renderAll()});
-$('tgt').addEventListener('change',e=>{const v=+e.target.value;if(v>0){B().set.target=v;saveSet();renderAll()}});
-for(let q=1;q<=4;q++)$('sq'+q).addEventListener('change',e=>{const st=B().set;st.sollQ={...(st.sollQ||{})};const v=+e.target.value;if(v>0)st.sollQ[view.y+'-'+q]=v;else delete st.sollQ[view.y+'-'+q];saveSet();renderAll()});
-$('meName').addEventListener('change',e=>{B().set.me=e.target.value.trim();saveSet();renderAll()});
-$('demoOn').onclick=()=>{demo=makeDemo();touch();go(now.getFullYear(),now.getMonth()+1)};
+$('cmp').addEventListener('change',e=>{if(e.target.id==='onlyBad'){view.onlyBad=e.target.checked;renderCmp()}else if(e.target.dataset.note){const d=+e.target.dataset.note,k=key(view.y,view.m),t=B().tn[k];if(t?.acks?.[d]){const nt=e.target.value.trim();log('ack','Notiz zum '+dlong(new Date(view.y,view.m-1,d))+': '+(nt||'gelöscht'),[ds(new Date(view.y,view.m-1,d))]);t.acks={...t.acks,[d]:{...t.acks[d],note:nt}};saveTn(k);renderMk();renderLog()}}});
+$('logF').addEventListener('change',e=>{view.logF=e.target.value;view.logN=100;renderLog()});
+$('codeList').addEventListener('change',e=>{const c=B().set.codes;const k=e.target.dataset.k,kw=e.target.dataset.w;if(k){const cat=e.target.value;c[k]={cat,w:cat==='dienst'||cat==='urlaub'||cat==='krank'?(DEFW[k]??1):0}}else if(kw){c[kw]={cat:ci(kw).cat,w:+e.target.value}}else return;const kk=k||kw,x=ci(kk);log('set','Kürzel '+kk+': '+CATS[x.cat]+', '+(x.w===1?'zählt voll':x.w?'zählt halb':'zählt nicht'));saveSet();renderAll()});
+$('tgt').addEventListener('change',e=>{const v=+e.target.value;if(v>0&&v!==+B().set.target){log('set','Zielwert pro Jahr: '+(B().set.target||104)+' → '+v);B().set.target=v;saveSet();renderAll()}});
+for(let q=1;q<=4;q++)$('sq'+q).addEventListener('change',e=>{const st=B().set;st.sollQ={...(st.sollQ||{})};const v=+e.target.value,o=st.sollQ[view.y+'-'+q];if(v>0)st.sollQ[view.y+'-'+q]=v;else delete st.sollQ[view.y+'-'+q];if((o||0)!==(v||0))log('set','Soll-Stärke Q'+q+' '+view.y+': '+(o||'–')+' → '+(v||'–'));saveSet();renderAll()});
+$('meName').addEventListener('change',e=>{log('set','Mein Name im Dienstplan: '+(B().set.me||'–')+' → '+(e.target.value.trim()||'–'));B().set.me=e.target.value.trim();saveSet();renderAll()});
+$('demoOn').onclick=()=>{demo=makeDemo();touch();go(now.getFullYear(),now.getMonth()+1);scrollTo(0,0)};
 $('demoOff').onclick=()=>{demo=null;touch();pickView();renderAll()};
 $('dCancel').onclick=()=>{$('dlg').close();imp=null};
 $('dOk').onclick=commit;
@@ -1156,14 +1293,16 @@ $('dAi').onclick=reread;
 $('dBody').addEventListener('change',e=>{if(!imp||imp.kind!=='plan')return;const i=e.target.dataset.i;if(i==null)return;const it=imp.items[i];const was=it.me;it.me=$('ie'+i).value;
   if(e.target.id==='ie'+i&&it.me)imp.items.forEach((o,j)=>{if(j==i||(o.me&&o.me!==was))return;const n=matchName(o.employees.map(x=>x.name),it.me);if(n){o.me=n;$('ie'+j).value=n;$('is'+j).innerHTML=stripHtml(o,n,+$('iy'+j).value,+$('im'+j).value)}});
   $('is'+i).innerHTML=stripHtml(it,it.me,+$('iy'+i).value,+$('im'+i).value)});
-for(const [zone,fn,accept] of [[$('kalender'),importPlans,/\.pdf$/i],[$('abgleich'),importTn,/\.(pdf|csv|txt)$/i]]){
-  zone.addEventListener('dragover',e=>{e.preventDefault();e.stopPropagation();zone.querySelector('.empty')?.classList.add('drag')});
-  zone.addEventListener('dragleave',()=>zone.querySelector('.empty')?.classList.remove('drag'));
-  zone.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();zone.querySelector('.empty')?.classList.remove('drag');const f=[...e.dataTransfer.files].filter(x=>accept.test(x.name));if(f.length)fn(f)});
+const UPF={plan:[f=>importPlans(f),/\.pdf$/i],tn:[f=>importTn(f),/\.(pdf|csv|txt)$/i],fvd:[f=>importExtra('fvd',f),/\.(pdf|csv|txt)$/i],aus:[f=>importExtra('aus',f),/\.(pdf|csv|txt)$/i]};
+for(const zone of document.querySelectorAll('.up')){const [fn,accept]=UPF[zone.dataset.kind];
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag')});
+  zone.addEventListener('dragleave',e=>{if(!zone.contains(e.relatedTarget))zone.classList.remove('drag')});
+  zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag');const f=[...e.dataTransfer.files].filter(x=>accept.test(x.name));if(f.length)fn(f)});
 }
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
 
 /* ---------- Start ---------- */
+nav(fromHash(),false);
 S=fixS(store.local());touch();pickView();renderAll();connect();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

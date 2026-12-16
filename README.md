@@ -21,15 +21,31 @@ Der Dienstplan ist eine App fürs Handy und den Computer. Sie liest die Dienstpl
 
 ---
 
-## 2. Dienstplan hochladen
+## 2. Die Seiten
 
-1. Auf **„Dienstplan-PDF hochladen“** tippen und die PDF auswählen. Ein Jahresplan mit allen Monaten geht in einem Rutsch, mehrere Dateien auch.
+Oben findest du die Seiten der App:
+
+| Seite | Was du dort machst |
+|---|---|
+| **Übersicht** | Der Kalender. Tippe auf einen Tag für alle Details. |
+| **Tauschen** | Frei nehmen: Möglichkeiten ansehen, merken, buchen. Dazu die Merkliste. |
+| **Abgleich** | Zeitnachweis mit dem Plan vergleichen, Abweichungen quittieren oder merken. |
+| **Statistik** | Dienste gegen die 104, Monat für Monat nach Art gezählt (24h, TD, U, BA/RM, Krank, DF, Tausch, Zentrale, Stunden). |
+| **Uploads** | Dienstpläne, Zeitnachweise, FvD- und Ausbildungspläne hochladen und verwalten. |
+| **Verlauf** | Jede Änderung mit Datum und Uhrzeit. |
+| **Einstellungen** | Dein Name, Zielwert, Soll-Stärke je Quartal, Kürzel. |
+
+Die Zahlen an **Tauschen** und **Abgleich** zeigen, wie viele Ansätze gemerkt und wie viele Abweichungen noch offen sind.
+
+## 3. Dienstplan hochladen
+
+1. Auf **Uploads** bei **„Dienstpläne“** auf **„Dienstplan wählen“** tippen und die PDF auswählen (am Computer kannst du sie auch auf die Karte ziehen). Ein Jahresplan mit allen Monaten geht in einem Rutsch, mehrere Dateien auch.
 2. Im Fenster **„Dienstplan prüfen“** bei **„Das bin ich“** deinen Namen auswählen. Er wird automatisch für alle Monate übernommen.
-3. Auf **„Übernehmen“** tippen.
+3. Auf **„Übernehmen“** tippen. Die App springt zum Kalender.
 
-Lädst du einen Monat später noch einmal hoch (z. B. nach einer Planänderung), ersetzt der neue Plan den alten.
+Lädst du einen Monat später noch einmal hoch (z. B. nach einer Planänderung), ersetzt der neue Plan den alten. Im Verlauf steht dann, wie viele deiner Einträge sich geändert haben.
 
-## 3. So wird gezählt
+## 4. So wird gezählt
 
 | Im Plan | Bedeutung | Zählt zu den 104 |
 |---|---|---|
@@ -40,20 +56,21 @@ Lädst du einen Monat später noch einmal hoch (z. B. nach einer Planänderung),
 | DF | Dienstfrei | – |
 | F | Dienst der anderen Wachabteilung | – |
 
-Unter **„Kürzel und Zählung“** kannst du für jedes Kürzel einstellen, wie es zählt (voll, halb, gar nicht).
+Unter **Einstellungen → Kürzel** kannst du für jedes Kürzel einstellen, wie es zählt (voll, halb, gar nicht).
 
-## 4. Kalender
+## 5. Übersicht (Kalender)
 
 - Rot = Dienst, Blau = Urlaub, Lila = Krank, Ocker = Sonstiges, gestrichelt = andere Wachabteilung.
-- Die kleine Zahl unten im Tag ist die Stärke („planerisch im Dienst“). Trägst du unter **„Soll-Stärke je Quartal“** die Soll-Stärke ein, steht dort Ist/Soll, und zu wenig Besetzung ist unterstrichen.
-- Tippe auf einen Tag: Im Fenster siehst du, wer mit dir Dienst hat, FvD/Zentrale, Ausbildung und kannst deinen Eintrag korrigieren.
+- Die kleine Zahl unten im Tag ist die Stärke („planerisch im Dienst“). Ist eine Soll-Stärke bekannt, steht dort Ist/Soll, und zu wenig Besetzung ist unterstrichen.
+- Oben rechts steht dein Jahresstand (z. B. „104 von 104“). Antippen öffnet die Statistik.
+- Tippe auf einen Tag: Im Fenster siehst du, wer mit dir Dienst hat, FvD/Zentrale, Ausbildung, den Verlauf für diesen Tag, und du kannst deinen Eintrag korrigieren.
 
-## 5. Frei nehmen und tauschen
+## 6. Frei nehmen und tauschen
 
 Der hochgeladene Dienstplan ist dein **Grundplan**. Tausche und Korrekturen werden darüber gebucht und bleiben erhalten, auch wenn du den Plan neu hochlädst.
 
 **So bekommst du einen Tag frei:**
-1. Im Kalender auf deinen Dienst tippen und **„Ich möchte frei haben – Möglichkeiten zeigen“** wählen (oder unten unter „Frei nehmen und tauschen“ den Tag antippen).
+1. Im Kalender auf deinen Dienst tippen und **„Ich möchte frei haben – Möglichkeiten zeigen“** wählen. Die App wechselt zur Seite **Tauschen** (dort kannst du auch direkt einen Tag antippen).
 2. Die App zeigt, wie die Stärke an dem Tag ist, und schlägt vor:
    - **1:1-Tausch** (am sichersten): Kollegen mit DF an deinem Tag, die selbst an einem Tag Dienst haben, an dem du DF hast. Tipp auf den Tag, um den Tausch zu **merken**.
    - **Verfüger**: Kollegen mit DF an dem Tag (BA/RM stehen am Ende).
@@ -68,19 +85,23 @@ Der hochgeladene Dienstplan ist dein **Grundplan**. Tausche und Korrekturen werd
 | **Verfüger nötig** | Ohne dich wäre die Wache unter Soll. |
 | **Schon unter Soll** | Schon jetzt zu wenig. |
 
-Die Soll-Stärke trägst du je Quartal ein. Alles Gemerkte und Gebuchte findest du in der **Merkliste**, dort kannst du Buchungen auch zurücknehmen.
+Die Soll-Stärke trägst du je Quartal ein (auf **Tauschen** oder unter **Einstellungen**). Alles Gemerkte und Gebuchte findest du unten auf **Tauschen** in der **Merkliste**, dort kannst du Buchungen auch zurücknehmen.
 
-## 6. FvD und Ausbildung
+## 7. FvD und Ausbildung
 
-Über **„FvD-Plan“** und **„Ausbildung“** lädst du die weiteren Pläne hoch. Tage, an denen du in der Zentrale bist, sind im Kalender grün markiert. Im Tag-Fenster siehst du, wer welches Ausbildungsthema morgens und nachmittags hat.
+Auf **Uploads** lädst du auch den **FvD-Plan** und den **Ausbildungsplan** hoch. Tage, an denen du in der Zentrale bist, sind im Kalender grün markiert. Im Tag-Fenster siehst du, wer welches Ausbildungsthema morgens und nachmittags hat.
 
-## 7. Zeitnachweis abgleichen
+## 8. Zeitnachweis abgleichen
 
-1. Auf **„Zeitnachweis hochladen“** tippen und die PDF des Monats auswählen.
-2. Prüfen und **„Übernehmen“**.
+1. Auf **Uploads** bei **„Zeitnachweise“** die PDF des Monats wählen.
+2. Prüfen und **„Übernehmen“**. Die App springt zum **Abgleich**.
 
-Unter **„Abgleich“** siehst du dann für jeden Tag: **Stimmt**, **Fehlt im Nachweis**, **Nicht im Dienstplan**, **Abweichend** oder **Krank statt Dienst**. Jede Abweichung kannst du **quittieren** (ist in Ordnung) oder **merken** (noch klären, mit Notiz). Offene und gemerkte Abweichungen sind im Kalender mit einem Punkt markiert. Dazu stehen die erfassten Stunden, das Zeitkonto und der Resturlaub aus dem Nachweis.
+Dort siehst du für jeden Tag: **Stimmt**, **Fehlt im Nachweis**, **Nicht im Dienstplan**, **Abweichend** oder **Krank statt Dienst**. Jede Abweichung kannst du **quittieren** (ist in Ordnung) oder **merken** (noch klären, mit Notiz). Gemerkte Punkte aller Monate stehen unten auf der Seite. Offene und gemerkte Abweichungen sind im Kalender mit einem Punkt markiert. Dazu stehen die erfassten Stunden, das Zeitkonto und der Resturlaub aus dem Nachweis.
 
-## 8. Daten
+## 9. Verlauf
+
+Die App schreibt jede Änderung mit: Uploads und gelöschte Pläne, gemerkte, gebuchte und zurückgenommene Tausche, Korrekturen, quittierte und gemerkte Abweichungen samt Notizen und geänderte Einstellungen. Bei Buchungen steht dabei, welche Einträge sich bei wem geändert haben. Du kannst nach Art filtern und mit **„Tag öffnen“** direkt zum betroffenen Tag springen.
+
+## 10. Daten
 
 Alles wird im Browser auf deinem Gerät gespeichert. Wenn du die Website-Daten des Browsers löschst, sind auch die Daten weg. Einfach die PDFs noch einmal hochladen.
