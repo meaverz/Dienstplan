@@ -66,7 +66,7 @@ Unter **Einstellungen → Kürzel** kannst du für jedes Kürzel einstellen, wie
 - Die kleine Zahl unten im Tag ist die Stärke („planerisch im Dienst“). Ist eine Soll-Stärke bekannt, steht dort Ist/Soll, und zu wenig Besetzung ist unterstrichen.
 - Oben rechts steht dein Jahresstand (z. B. „104 von 104“). Antippen öffnet die Statistik.
 - Außer deinem Eintrag, der Stärke und deinem FvD-Kürzel steht nichts in den Tagesfeldern. Ausbildung, Tausche, gemerkte Ansätze und Abweichungen im Zeitnachweis siehst du erst im Tag-Fenster.
-- Tippe auf einen Tag: Im Fenster siehst du, wer mit dir Dienst hat, FvD/Zentrale, Ausbildung, den Verlauf für diesen Tag, und du kannst deinen Eintrag korrigieren.
+- Tippe auf einen Tag: Im Fenster siehst du, wer mit dir im Dienst ist (wer frei hat, wird nicht angezeigt), die FvD-Besetzung, die Ausbildung als „Nachname V.: Thema“ für Morgen und Nachmittag, den Verlauf für diesen Tag, und du kannst deinen Eintrag korrigieren.
 
 ## 6. Frei nehmen und tauschen
 
