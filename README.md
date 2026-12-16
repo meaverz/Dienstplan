@@ -114,7 +114,9 @@ Beim Ausbildungsplan siehst du im Tag-Fenster, wer welches Thema morgens und nac
 1. Auf **Uploads** bei **„Zeitnachweise“** die PDF des Monats wählen.
 2. Prüfen und **„Übernehmen“**. Die App springt zum **Abgleich**.
 
-Dort siehst du für jeden Tag: **Stimmt**, **Fehlt im Nachweis**, **Nicht im Dienstplan**, **Abweichend** oder **Krank statt Dienst**. Jede Abweichung kannst du **quittieren** oder **merken** (noch klären, mit Notiz). Beim Quittieren gilt der Zeitnachweis: Sein Eintrag wird in den Kalender übernommen (z. B. 24h → DF, wenn der Dienst im Nachweis fehlt) und auch bei den 104 und in der Statistik gezählt. Auf dem Knopf steht vorher, was übernommen wird. **Zurücknehmen** stellt den Plan wieder her. Der Grundplan selbst bleibt unverändert. Gemerkte Punkte aller Monate stehen unten auf der Seite. Im Tag-Fenster steht bei einer Abweichung, ob sie offen, gemerkt oder quittiert ist. Dazu stehen die erfassten Stunden, das Zeitkonto und der Resturlaub aus dem Nachweis.
+Dort siehst du für jeden Tag: **Stimmt**, **Fehlt im Nachweis**, **Nicht im Dienstplan**, **Abweichend** oder **Krank statt Dienst**. Jede Abweichung kannst du **quittieren** oder **merken** (noch klären, mit Notiz). Beim Quittieren gilt der Zeitnachweis: Sein Eintrag wird in den Kalender übernommen (z. B. 24h → DF, wenn der Dienst im Nachweis fehlt) und auch bei den 104 und in der Statistik gezählt. Auf dem Knopf steht vorher, was übernommen wird. **Zurücknehmen** stellt den Plan wieder her. Der Grundplan selbst bleibt unverändert.
+
+**Krankheit:** Ein Krank-Tag kommt nur in den Kalender (als K), wenn du an dem Tag laut Plan Dienst gehabt hättest. Dann zählt er wie der Dienst. Krank-Tage an freien Tagen (DF, F, U …) werden im Abgleich nur als Hinweis gezeigt, zählen nicht und ändern den Kalender nicht – auch nicht beim Quittieren. Gemerkte Punkte aller Monate stehen unten auf der Seite. Im Tag-Fenster steht bei einer Abweichung, ob sie offen, gemerkt oder quittiert ist. Dazu stehen die erfassten Stunden, das Zeitkonto und der Resturlaub aus dem Nachweis.
 
 ## 9. Verlauf
 

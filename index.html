@@ -867,9 +867,8 @@ function tnCode(e,cat){
 function applyTn(b,P1){
   let P=P1,cl={};
   for(const [k,t] of Object.entries(b.tn||{})){
-    if(!Object.values(t.acks||{}).some(a=>a.s==='q'))continue;
     const y=+k.slice(0,4),m=+k.slice(5),c=compare(y,m,P1);if(!c)continue;
-    for(const r of c.rows){if(!r.bad||r.ack?.s!=='q'||r.tnc===r.code)continue;
+    for(const r of c.rows){if(!(r.st==='krank'||(r.bad&&r.ack?.s==='q'))||!r.tnc||r.tnc===r.code)continue;
       if(P===P1)P={...P1};
       if(!cl[k]){const p=P[k];if(!p)break;P[k]=cl[k]={...p,employees:p.employees.map(e=>({...e,shifts:{...e.shifts}})),staffing:p.staffing.map(x=>({...x,values:{...x.values}})),chg:Object.fromEntries(Object.entries(p.chg||{}).map(([d,v])=>[d,[...v]]))}}
       const p=cl[k],em=planMe(p);if(!em)break;const old=em.shifts[r.d]||'';em.shifts[r.d]=r.tnc;
@@ -888,21 +887,22 @@ function compare(y,m,PR){
   for(let d=1;d<=n;d++){
     const code=sh[d]||'',pi=code?ci(code):{cat:'frei',w:0};
     const prevCode=d>1?sh[d-1]:pm?.[pl];const prevOn=prevCode&&ci(prevCode).cat==='dienst';
-    const es=by[d]||[];const main=es.filter(e=>!(prevOn&&/^0?0:00$/.test(e.start)&&pi.cat!=='dienst'));
+    const es=by[d]||[];let main=es.filter(e=>!(prevOn&&/^0?0:00$/.test(e.start)&&pi.cat!=='dienst'));
     es.forEach(e=>{if(e.hours)hrs+=e.hours});
+    const kr=e=>(e.category||ci(e.code).cat)==='krank',kOff=pi.cat!=='dienst'&&main.some(kr);if(kOff)main=main.filter(e=>!kr(e));
     const cats=main.map(e=>e.category||ci(e.code).cat);
     const ecat=cats.find(c=>!off(c))||(cats.length?'frei':null);
     const pOn=!off(pi.cat),eOn=!!ecat&&!off(ecat);
     const e0=ecat?main.find(e=>(e.category||ci(e.code).cat)===ecat):null;pc+=pi.w;if(eOn){ec+=e0?.code&&(B().set.codes[ck(e0.code)]||DEFW[ck(e0.code)]!=null)?ci(e0.code).w:defW(ecat)}
-    if(!pOn&&!eOn)continue;
+    if(!pOn&&!eOn){if(kOff&&pi.cat!=='fremd')rows.push({d,code,pcat:pi.cat,es,st:'kfrei',bad:false,ack:null,ecat:null,e0:null,tnc:''});continue}
     const st=pOn&&!eOn?'fehlt':!pOn&&eOn?'extra':pi.cat===ecat?'ok':pi.cat==='dienst'&&ecat==='krank'?'krank':'abw';
     const bad=st!=='ok'&&st!=='krank',ack=bad?acks[d]||null:null;
-    rows.push({d,code,pcat:pi.cat,es,st,bad,ack,ecat,e0,tnc:bad?tnCode(e0,ecat):''});if(bad&&ack?.s!=='q')byDay[d]=true;
+    rows.push({d,code,pcat:pi.cat,es,st,bad,ack,ecat,e0,tnc:bad?tnCode(e0,ecat):st==='krank'?'K':''});if(bad&&ack?.s!=='q')byDay[d]=true;
   }
   const B2=rows.filter(r=>r.bad);
   return {rows,byDay,bad:B2.length,open:B2.filter(r=>!r.ack).length,mk:B2.filter(r=>r.ack?.s==='m').length,q:B2.filter(r=>r.ack?.s==='q').length,pc,ec,hrs,src:t.src,meta:t.meta||{}};
 }
-const STL={krank:'Krank statt Dienst (zählt)',ok:'Stimmt',fehlt:'Fehlt im Nachweis',extra:'Nicht im Dienstplan',abw:'Abweichend'};
+const STL={kfrei:'Krank an einem freien Tag – zählt nicht, kommt nicht in den Kalender',krank:'Krank statt Dienst (zählt, steht als K im Kalender)',ok:'Stimmt',fehlt:'Fehlt im Nachweis',extra:'Nicht im Dienstplan',abw:'Abweichend'};
 function setAck(y,m,d,s){const k=key(y,m),t=B().tn[k];if(!t)return;const dt=new Date(y,m-1,d),cr=compare(y,m)?.rows.find(r=>r.d===d);log('ack','Zeitnachweis '+dlong(dt)+': '+(s==='q'?'quittiert':s==='m'?'gemerkt':'zurückgenommen'),[ds(dt)],cr&&cr.tnc!==cr.code?(s==='q'?'Kalender übernimmt den Zeitnachweis: ':'Kalender zeigt wieder den Plan: ')+(s==='q'?(cr.code||'leer')+' → '+cr.tnc:cr.tnc+' → '+(cr.code||'leer')):'');t.acks={...(t.acks||{})};if(s)t.acks[d]={...(t.acks[d]||{}),s,t:Date.now()};else delete t.acks[d];saveTn(k);renderAll()}
 function renderCmp(){
   const {y,m}=view,c=compare(y,m),el=$('cmp');
@@ -913,7 +913,7 @@ function renderCmp(){
   el.innerHTML=`<div class="verdict"><div class="v${c.open||c.mk?' bad':''}">${v}</div><span>${c.bad?`${c.open} offen · <b>${c.mk}</b> gemerkt · <b>${c.q}</b> quittiert · `:''}Plan zählt <b>${fmt(c.pc)}</b> · Nachweis <b>${fmt(c.ec)}</b>${c.hrs?` · <b>${fh(c.hrs)}</b> Std. erfasst`:''}${c.meta.saldo?` · Zeitkonto <b>${esc(c.meta.saldo)}</b>`:''}${c.meta.resturlaub?` · Resturlaub <b>${esc(c.meta.resturlaub)}</b>`:''}</span></div>
   <div class="tools"><label class="chk"><input type="checkbox" id="onlyBad"${view.onlyBad?' checked':''}>nur Abweichungen</label><span class="foot">Quelle: ${esc(c.src||'')}</span></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Tag</th><th>Dienstplan</th><th>Zeitnachweis</th><th>Ergebnis</th></tr></thead><tbody>${rows.map(r=>{
-    const cls=r.st==='krank'?'krank':!r.bad?'':r.ack?.s==='q'?'qd':r.ack?.s==='m'?'mkd':'bad';
+    const cls=r.st==='krank'?'krank':r.st==='kfrei'?'qd':!r.bad?'':r.ack?.s==='q'?'qd':r.ack?.s==='m'?'mkd':'bad';
     const act=!r.bad?'':!r.ack?`<div class="acts"><button class="sm" data-ack="q" data-d="${r.d}" title="Der Eintrag aus dem Zeitnachweis wird in den Kalender übernommen">Quittieren${r.tnc!==r.code?' → '+esc(r.tnc):''}</button><button class="ghost sm" data-ack="m" data-d="${r.d}">Merken</button></div>`
       :r.ack.s==='m'?`<div><b>Gemerkt</b></div><input id="an-${r.d}" data-note="${r.d}" placeholder="Notiz, z. B. mit Abrechnung klären" value="${esc(r.ack.note||'')}" style="width:100%;margin-top:6px"><div class="acts"><button class="sm" data-ack="q" data-d="${r.d}">Quittieren${r.tnc!==r.code?' → '+esc(r.tnc):''}</button><button class="ghost sm" data-ack="x" data-d="${r.d}">Zurücknehmen</button></div>`
       :`<div class="mute">Quittiert${r.ack.note?' · '+esc(r.ack.note):''}${r.tnc!==r.code?` · im Kalender jetzt <b>${esc(r.tnc)}</b>`:''}</div><div class="acts"><button class="ghost sm" data-ack="x" data-d="${r.d}">Zurücknehmen</button></div>`;
