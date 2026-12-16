@@ -89,7 +89,19 @@ Die Soll-Stärke trägst du je Quartal ein (auf **Tauschen** oder unter **Einste
 
 ## 7. FvD und Ausbildung
 
-Auf **Uploads** lädst du auch den **FvD-Plan** und den **Ausbildungsplan** hoch. Tage, an denen du in der Zentrale bist, sind im Kalender grün markiert. Im Tag-Fenster siehst du, wer welches Ausbildungsthema morgens und nachmittags hat.
+Auf **Uploads** lädst du auch den **FvD-Plan** und den **Ausbildungsplan** hoch. Beim FvD-Plan wählst du einmal deine Zeile aus.
+
+Aus dem FvD-Plan zeigt die App nur diese Kürzel an:
+
+| Kürzel | Bedeutung |
+|---|---|
+| T1 / T2 | erster / zweiter FvD am Tag |
+| N1 / N2 | erster / zweiter FvD in der Nacht |
+| H-T / H-N | Hospitation am Tag / in der Nacht (statt FvD 2) |
+
+Steht so ein Kürzel in deiner Zeile, siehst du es im Kalender als grünes Feld (z. B. „FvD T2“). Im Tag-Fenster steht, wer an dem Tag FvD 1, FvD 2 oder Hospitation hat, getrennt nach Tag und Nacht. Alles andere aus dem FvD-Plan wird nur gespeichert. In der Statistik werden deine FvD-Tage gezählt.
+
+Beim Ausbildungsplan siehst du im Tag-Fenster, wer welches Thema morgens und nachmittags hat.
 
 ## 8. Zeitnachweis abgleichen
 
