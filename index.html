@@ -299,7 +299,7 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
 <div class="page" id="p-abgleich" hidden>
 <section class="band sec" id="abgleich"><div class="in">
   <div class="phead"><h2 id="cmpH">Abgleich mit Zeitnachweis</h2><div class="mnav"><button class="navb" data-nav="-1" aria-label="Vorheriger Monat">‹</button><span class="mlbl"></span><button class="navb" data-nav="1" aria-label="Nächster Monat">›</button></div></div>
-  <p class="lead">Jeder Tag aus dem Dienstplan (inklusive gebuchter Tausche) wird mit deinem Zeitnachweis verglichen. Abweichungen kannst du quittieren oder dir merken.</p>
+  <p class="lead">Jeder Tag aus dem Dienstplan (inklusive gebuchter Tausche) wird mit deinem Zeitnachweis verglichen. Abweichungen kannst du quittieren oder dir merken. Beim Quittieren gilt der Zeitnachweis: sein Eintrag wird in den Kalender übernommen. Zurücknehmen stellt den Plan wieder her.</p>
   <div id="cmp"></div>
 </div></section>
 <section class="band sec alt"><div class="in">
@@ -414,7 +414,7 @@ let S=blank(),demo=null;
 const B=()=>demo||S;
 let ver=0,effC=null;
 const touch=()=>{ver++};
-function D(){const b=B();if(!effC||effC.b!==b||effC.v!==ver)effC={b,v:ver,val:{...b,plans:applyReq(b)}};return effC.val}
+function D(){const b=B();if(!effC||effC.b!==b||effC.v!==ver){const pr=applyReq(b);effC={b,v:ver,val:{...b,plansR:pr,plans:applyTn(b,pr)}}}return effC.val}
 const view={y:now.getFullYear(),m:now.getMonth()+1,day:null,onlyBad:false,ts:null,tsRole:false,logF:'all',logN:100};
 const status=t=>{$('status').textContent=t};
 const ISTRE=/\bist\b|ist-|iststärke|ist stärke|besetzt|planerisch|im dienst/i;
@@ -857,11 +857,33 @@ function renderTausch(){
 }
 
 /* ---------- Abgleich ---------- */
-function compare(y,m){
-  const t=D().tn[key(y,m)];if(!t)return null;
-  const sh=myShifts(y,m)||{},n=dim(y,m),by={},acks=t.acks||{};
+/* Zeitnachweis hat Vorrang: quittierte Abweichungen übernehmen den Eintrag aus dem Nachweis */
+function tnCode(e,cat){
+  if(!e||!cat||cat==='frei')return e&&/überstunden/i.test((e.code||'')+' '+(e.note||''))?'ÜA':'DF';
+  if(cat==='urlaub')return 'U';if(cat==='krank')return 'K';
+  if(cat==='dienst')return e.code&&ck(e.code)!=='DIENST'&&ci(e.code).cat==='dienst'?e.code:(+e.hours>=20?'24h':'TD');
+  const c=String(e.code||'').trim();return c&&c.length<=5?c:'S';
+}
+function applyTn(b,P1){
+  let P=P1,cl={};
+  for(const [k,t] of Object.entries(b.tn||{})){
+    if(!Object.values(t.acks||{}).some(a=>a.s==='q'))continue;
+    const y=+k.slice(0,4),m=+k.slice(5),c=compare(y,m,P1);if(!c)continue;
+    for(const r of c.rows){if(!r.bad||r.ack?.s!=='q'||r.tnc===r.code)continue;
+      if(P===P1)P={...P1};
+      if(!cl[k]){const p=P[k];if(!p)break;P[k]=cl[k]={...p,employees:p.employees.map(e=>({...e,shifts:{...e.shifts}})),staffing:p.staffing.map(x=>({...x,values:{...x.values}})),chg:Object.fromEntries(Object.entries(p.chg||{}).map(([d,v])=>[d,[...v]]))}}
+      const p=cl[k],em=planMe(p);if(!em)break;const old=em.shifts[r.d]||'';em.shifts[r.d]=r.tnc;
+      const ist=p.staffing.find(x=>ISTRE.test(x.label)),dl=(isDuty(r.tnc)?1:0)-(isDuty(old)?1:0);if(ist&&dl&&ist.values[r.d]!=null)ist.values[r.d]+=dl;
+      (p.chg[r.d]=p.chg[r.d]||[]).push({name:p.me,from:old,to:r.tnc,type:'tn'});
+    }
+  }
+  return P;
+}
+function compare(y,m,PR){
+  const t=B().tn[key(y,m)];if(!t)return null;PR=PR||D().plansR;const msh=(yy,mm)=>planMe(PR[key(yy,mm)])?.shifts||null;
+  const sh=msh(y,m)||{},n=dim(y,m),by={},acks=t.acks||{};
   for(const e of t.entries){const d=+e.date.slice(8,10);(by[d]=by[d]||[]).push(e)}
-  const pm=m===1?myShifts(y-1,12):myShifts(y,m-1),pl=m===1?dim(y-1,12):dim(y,m-1);
+  const pm=m===1?msh(y-1,12):msh(y,m-1),pl=m===1?dim(y-1,12):dim(y,m-1);
   const rows=[],byDay={};let pc=0,ec=0,hrs=0;
   for(let d=1;d<=n;d++){
     const code=sh[d]||'',pi=code?ci(code):{cat:'frei',w:0};
@@ -871,17 +893,17 @@ function compare(y,m){
     const cats=main.map(e=>e.category||ci(e.code).cat);
     const ecat=cats.find(c=>!off(c))||(cats.length?'frei':null);
     const pOn=!off(pi.cat),eOn=!!ecat&&!off(ecat);
-    pc+=pi.w;if(eOn){const e0=main.find(e=>(e.category||ci(e.code).cat)===ecat);ec+=e0?.code&&(B().set.codes[ck(e0.code)]||DEFW[ck(e0.code)]!=null)?ci(e0.code).w:defW(ecat)}
+    const e0=ecat?main.find(e=>(e.category||ci(e.code).cat)===ecat):null;pc+=pi.w;if(eOn){ec+=e0?.code&&(B().set.codes[ck(e0.code)]||DEFW[ck(e0.code)]!=null)?ci(e0.code).w:defW(ecat)}
     if(!pOn&&!eOn)continue;
     const st=pOn&&!eOn?'fehlt':!pOn&&eOn?'extra':pi.cat===ecat?'ok':pi.cat==='dienst'&&ecat==='krank'?'krank':'abw';
     const bad=st!=='ok'&&st!=='krank',ack=bad?acks[d]||null:null;
-    rows.push({d,code,pcat:pi.cat,es,st,bad,ack});if(bad&&ack?.s!=='q')byDay[d]=true;
+    rows.push({d,code,pcat:pi.cat,es,st,bad,ack,ecat,e0,tnc:bad?tnCode(e0,ecat):''});if(bad&&ack?.s!=='q')byDay[d]=true;
   }
   const B2=rows.filter(r=>r.bad);
   return {rows,byDay,bad:B2.length,open:B2.filter(r=>!r.ack).length,mk:B2.filter(r=>r.ack?.s==='m').length,q:B2.filter(r=>r.ack?.s==='q').length,pc,ec,hrs,src:t.src,meta:t.meta||{}};
 }
 const STL={krank:'Krank statt Dienst (zählt)',ok:'Stimmt',fehlt:'Fehlt im Nachweis',extra:'Nicht im Dienstplan',abw:'Abweichend'};
-function setAck(y,m,d,s){const k=key(y,m),t=B().tn[k];if(!t)return;const dt=new Date(y,m-1,d);log('ack','Zeitnachweis '+dlong(dt)+': '+(s==='q'?'quittiert':s==='m'?'gemerkt':'zurückgenommen'),[ds(dt)]);t.acks={...(t.acks||{})};if(s)t.acks[d]={...(t.acks[d]||{}),s,t:Date.now()};else delete t.acks[d];saveTn(k);renderAll()}
+function setAck(y,m,d,s){const k=key(y,m),t=B().tn[k];if(!t)return;const dt=new Date(y,m-1,d),cr=compare(y,m)?.rows.find(r=>r.d===d);log('ack','Zeitnachweis '+dlong(dt)+': '+(s==='q'?'quittiert':s==='m'?'gemerkt':'zurückgenommen'),[ds(dt)],cr&&cr.tnc!==cr.code?(s==='q'?'Kalender übernimmt den Zeitnachweis: ':'Kalender zeigt wieder den Plan: ')+(s==='q'?(cr.code||'leer')+' → '+cr.tnc:cr.tnc+' → '+(cr.code||'leer')):'');t.acks={...(t.acks||{})};if(s)t.acks[d]={...(t.acks[d]||{}),s,t:Date.now()};else delete t.acks[d];saveTn(k);renderAll()}
 function renderCmp(){
   const {y,m}=view,c=compare(y,m),el=$('cmp');
   if(!c){el.innerHTML=`<div class="empty dz" id="dzTn"><p><b>Noch kein Zeitnachweis für ${MN[m-1]}.</b></p><p class="mute">Lade ihn als PDF oder CSV hoch, er wird automatisch dem richtigen Monat zugeordnet.</p><p><label class="btn pri" for="fTn">Zeitnachweis hochladen</label></p></div>`;return}
@@ -892,9 +914,9 @@ function renderCmp(){
   <div class="tools"><label class="chk"><input type="checkbox" id="onlyBad"${view.onlyBad?' checked':''}>nur Abweichungen</label><span class="foot">Quelle: ${esc(c.src||'')}</span></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Tag</th><th>Dienstplan</th><th>Zeitnachweis</th><th>Ergebnis</th></tr></thead><tbody>${rows.map(r=>{
     const cls=r.st==='krank'?'krank':!r.bad?'':r.ack?.s==='q'?'qd':r.ack?.s==='m'?'mkd':'bad';
-    const act=!r.bad?'':!r.ack?`<div class="acts"><button class="sm" data-ack="q" data-d="${r.d}">Quittieren</button><button class="ghost sm" data-ack="m" data-d="${r.d}">Merken</button></div>`
-      :r.ack.s==='m'?`<div><b>Gemerkt</b></div><input id="an-${r.d}" data-note="${r.d}" placeholder="Notiz, z. B. mit Abrechnung klären" value="${esc(r.ack.note||'')}" style="width:100%;margin-top:6px"><div class="acts"><button class="sm" data-ack="q" data-d="${r.d}">Quittieren</button><button class="ghost sm" data-ack="x" data-d="${r.d}">Zurücknehmen</button></div>`
-      :`<div class="mute">Quittiert${r.ack.note?' · '+esc(r.ack.note):''}</div><div class="acts"><button class="ghost sm" data-ack="x" data-d="${r.d}">Zurücknehmen</button></div>`;
+    const act=!r.bad?'':!r.ack?`<div class="acts"><button class="sm" data-ack="q" data-d="${r.d}" title="Der Eintrag aus dem Zeitnachweis wird in den Kalender übernommen">Quittieren${r.tnc!==r.code?' → '+esc(r.tnc):''}</button><button class="ghost sm" data-ack="m" data-d="${r.d}">Merken</button></div>`
+      :r.ack.s==='m'?`<div><b>Gemerkt</b></div><input id="an-${r.d}" data-note="${r.d}" placeholder="Notiz, z. B. mit Abrechnung klären" value="${esc(r.ack.note||'')}" style="width:100%;margin-top:6px"><div class="acts"><button class="sm" data-ack="q" data-d="${r.d}">Quittieren${r.tnc!==r.code?' → '+esc(r.tnc):''}</button><button class="ghost sm" data-ack="x" data-d="${r.d}">Zurücknehmen</button></div>`
+      :`<div class="mute">Quittiert${r.ack.note?' · '+esc(r.ack.note):''}${r.tnc!==r.code?` · im Kalender jetzt <b>${esc(r.tnc)}</b>`:''}</div><div class="acts"><button class="ghost sm" data-ack="x" data-d="${r.d}">Zurücknehmen</button></div>`;
     return `<tr class="${cls}"><td>${WD[new Date(y,m-1,r.d).getDay()]} ${r.d}.</td><td>${r.code?`<span class="chip k-${r.pcat}">${esc(r.code)}</span>`:'<span class="mute">–</span>'}</td><td>${r.es.length?r.es.map(e=>`${e.code?`<span class="chip k-${esc(e.category)}">${esc(e.code)}</span> `:esc(CATS[e.category]||'')+' '}${e.start?esc(e.start)+'–'+esc(e.end):''}${e.hours?' · '+esc(fh(e.hours))+' h':''}${e.note?'<br><small class="mute">'+esc(e.note)+'</small>':''}`).join('<br>'):'<span class="mute">–</span>'}</td><td class="st">${STL[r.st]}${act}</td></tr>`}).join('')||'<tr><td colspan="4">Keine Abweichungen.</td></tr>'}</tbody></table></div>`;
 }
 
@@ -1031,7 +1053,7 @@ function renderDayDlg(){
   const li=e=>`<li class="${involvesMe(e)?'me':''}"><span><b>${esc(e.text||'–')}</b>${e.note?' <span class="role">'+esc(noteL(e.note))+'</span>':''}${e.label?`<br><small class="mute">${esc(e.label)}${involvesMe(e)?' (du)':''}</small>`:''}</span></li>`;
   b.innerHTML=`<div class="box"><p style="margin:0;font-size:18px">Du: ${mine?`<span class="chip k-${mi.cat}">${esc(mine)}</span> ${esc(CATS[mi.cat])}${p.legend?.[mine]?' · '+esc(p.legend[mine]):''}`:'<span class="mute">kein Eintrag</span>'}${F.mine.map(e=>` · <span class="chip" style="background:var(--zt)">${esc(e.code)}</span> ${esc(FVDL[e.code])}`).join('')}${st&&st.ist!=null?` · Stärke <b>${esc(st.ist)}${st.soll!=null?'/'+esc(st.soll):''}</b>`:''}</p>
     ${x?`<p style="margin-top:8px"><span class="ts ts-${x.st}">${TSL[x.st]}</span> ${esc(whyText(x))}</p><p><button class="pri" id="goTs">Ich möchte frei haben – Möglichkeiten zeigen</button></p>`:''}
-    ${chg.length?`<p style="margin-top:8px"><b>Gebuchte Änderungen:</b> ${chg.map(c=>esc(c.name)+': '+esc(c.from||'leer')+' → '+esc(c.to||'leer')).join(' · ')}</p>`:''}
+    ${chg.length?`<p style="margin-top:8px"><b>Geänderte Einträge:</b> ${chg.map(c=>esc(c.name)+': '+esc(c.from||'leer')+' → '+esc(c.to||'leer')+(c.type==='tn'?' (aus dem Zeitnachweis übernommen)':'')).join(' · ')}</p>`:''}
     ${rs.filter(r=>r.status==='gemerkt').length?`<p class="mute">${rs.filter(r=>r.status==='gemerkt').length} gemerkte Lösungsansätze für diesen Tag.</p>`:''}
     ${(()=>{const cr=compare(y,m)?.rows.find(r=>r.d===d&&r.bad);return cr?`<p style="margin-top:8px"><b>Zeitnachweis:</b> ${esc(STL[cr.st])} · ${!cr.ack?'<span class="warn">offen</span>':cr.ack.s==='m'?'gemerkt'+(cr.ack.note?' ('+esc(cr.ack.note)+')':''):'quittiert'} <button class="ghost sm" data-gotn="${key(y,m)}">Zum Abgleich</button></p>`:''})()}
   </div>
