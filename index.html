@@ -798,8 +798,8 @@ function renderCmp(){
   if(!c){el.innerHTML=`<div class="empty dz" id="dzTn"><p><b>Noch kein Zeitnachweis für ${MN[m-1]}.</b></p><p class="mute">Zeitnachweis (PDF oder CSV) hierher ziehen oder oben hochladen. Er wird automatisch dem richtigen Monat zugeordnet.</p></div>`;return}
   if(!myShifts(y,m)){el.innerHTML='<p>Zeitnachweis ist da, aber für diesen Monat fehlt der Dienstplan.</p>';return}
   const rows=view.onlyBad?c.rows.filter(r=>r.bad):c.rows;
-  const v=!c.bad?'Alles stimmt':c.open?c.open+' offene'+(c.open>1?' Fehler':'r Fehler'):'Alles geklärt';
-  el.innerHTML=`<div class="verdict"><div class="v${c.open?' bad':''}">${v}</div><span>${c.bad?`${c.open} offen · <b>${c.mk}</b> gemerkt · <b>${c.q}</b> quittiert · `:''}Plan zählt <b>${fmt(c.pc)}</b> · Nachweis <b>${fmt(c.ec)}</b>${c.hrs?` · <b>${fh(c.hrs)}</b> Std. erfasst`:''}${c.meta.saldo?` · Zeitkonto <b>${esc(c.meta.saldo)}</b>`:''}${c.meta.resturlaub?` · Resturlaub <b>${esc(c.meta.resturlaub)}</b>`:''}</span></div>
+  const v=!c.bad?'Alles stimmt':c.open?c.open+' offene'+(c.open>1?' Fehler':'r Fehler'):c.mk?c.mk+' gemerkt – noch zu klären':'Alles geklärt';
+  el.innerHTML=`<div class="verdict"><div class="v${c.open||c.mk?' bad':''}">${v}</div><span>${c.bad?`${c.open} offen · <b>${c.mk}</b> gemerkt · <b>${c.q}</b> quittiert · `:''}Plan zählt <b>${fmt(c.pc)}</b> · Nachweis <b>${fmt(c.ec)}</b>${c.hrs?` · <b>${fh(c.hrs)}</b> Std. erfasst`:''}${c.meta.saldo?` · Zeitkonto <b>${esc(c.meta.saldo)}</b>`:''}${c.meta.resturlaub?` · Resturlaub <b>${esc(c.meta.resturlaub)}</b>`:''}</span></div>
   <div class="tools"><label class="chk"><input type="checkbox" id="onlyBad"${view.onlyBad?' checked':''}>nur Abweichungen</label><span class="foot">Quelle: ${esc(c.src||'')}</span></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Tag</th><th>Dienstplan</th><th>Zeitnachweis</th><th>Ergebnis</th></tr></thead><tbody>${rows.map(r=>{
     const cls=r.st==='krank'?'krank':!r.bad?'':r.ack?.s==='q'?'qd':r.ack?.s==='m'?'mkd':'bad';
