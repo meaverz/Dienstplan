@@ -940,7 +940,7 @@ function ausTable(pages,fname){
     if(!idx('date').length||!(idx('thema').length||idx('ausb').length))continue;
     const AU=idx('ausb');
     for(const i of idx('date'))if(!cols[i].wa&&AU.length>1)cols[i].wa=cols[AU.reduce((a,b)=>Math.abs(cols[b].c-cols[i].c)<Math.abs(cols[a].c-cols[i].c)?b:a)].wa;
-    const slot=slotOf(rows.slice(0,hi+1).map(r=>r.text).join(' '))||(/nachmittag/i.test(fname)?'nachmittags':/morgen|vormittag|früh/i.test(fname)?'morgens':'');
+    const slot=slotOf(rows.slice(0,hi+1).map(r=>r.text).join(' '))||slotName(fname);
     const recs=[];let cur=null;
     for(const r of rows.slice(hi+1)){
       const cell=cols.map(()=>[]);for(const t of r.t){let bi=0,bd=1e9;cols.forEach((c,i)=>{const d=Math.abs(t.x+t.w/2-c.c);if(d<bd){bd=d;bi=i}});cell[bi].push(t)}
@@ -960,9 +960,13 @@ function ausTable(pages,fname){
   }
   return out;
 }
+/* Ausbildung gibt es nur morgens oder nachmittags */
+const slotName=n=>/nachmittag|\bNM\b/i.test(n||'')?'nachmittags':/morgen|vormittag|früh|\bVM\b/i.test(n||'')?'morgens':'';
+const WAPRE=/^\s*(?:WA\s*)?(II|I|1|2)\b[\s.:\-–]+(?=\S)/i;
+function ausFix(e,x){let t=String(e.text||''),wa=e.wa||'';const m=t.match(WAPRE);if(m){wa=wa||waN(m[1]);t=t.slice(m[0].length)}return {...e,text:t,wa,slot:e.slot||slotName(e.src||x?.src)}}
 function readExtra(kind,pages,lines,fname){
   if(kind==='aus'&&pages){const a=ausTable(pages,fname);if(a.length)return {en:a,method:'tabelle'}}
-  let en=pages?extraGrid(pages):[];if(en.length<5)en=extraLines(lines);return {en,method:'raster'};
+  let en=pages?extraGrid(pages):[];if(en.length<5)en=extraLines(lines);if(kind==='aus')en=en.map(e=>ausFix({...e,src:fname}));return {en,method:'raster'};
 }
 function extraLines(lines){
   const all=lines.join(' ');const yh=+((all.match(/\b(20[2-4]\d)\b/)||[])[1])||view.y;const out=[];let cur=null;
@@ -983,12 +987,12 @@ Ein Eintrag pro nicht leerer Zelle. Erfinde nichts.
 
 Plan:
 ${text.slice(0,45000)}`:`Du bekommst den Text eines Ausbildungsplans einer Feuerwehr-Wachabteilung (Themen pro Tag, morgens und nachmittags, mit Ausbilder/verantwortlicher Person). Antworte NUR mit JSON:
-{"entries":[{"date":"YYYY-MM-DD","slot":"morgens|nachmittags|","topic":"Thema","who":"Name(n) der Ausbilder/Verantwortlichen"}]}
-Erfinde nichts; unbekannte Felder leer lassen.
+{"entries":[{"date":"YYYY-MM-DD","wa":"I|II","slot":"morgens|nachmittags","topic":"Thema","who":"Name(n) der Ausbilder","note":"Bemerkung wie P, T oder T/P"}]}
+Es gibt nur morgens oder nachmittags, nie ganztägig. Die Wachabteilung (I, II, 1, 2) gehört in "wa", nicht ins Thema. Erfinde nichts; unbekannte Felder leer lassen.
 
 Plan:
 ${text.slice(0,45000)}`,{modelTier:'complex'});
-  return (v?.entries||[]).filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e?.date||'')).map(e=>kind==='fvd'?{date:e.date,label:String(e.who||''),text:String(e.code||e.role||''),slot:''}:{date:e.date,label:String(e.who||''),text:String(e.topic||''),slot:/nach/i.test(e.slot)?'nachmittags':/morg|vor/i.test(e.slot)?'morgens':''});
+  return (v?.entries||[]).filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e?.date||'')).map(e=>kind==='fvd'?{date:e.date,label:String(e.who||''),text:String(e.code||e.role||''),slot:''}:{date:e.date,label:String(e.who||''),text:String(e.topic||''),wa:e.wa?waN(String(e.wa).replace(/^WA\s*/i,'')):'',...(e.note?{note:String(e.note)}:{}),slot:/nach/i.test(e.slot)?'nachmittags':/morg|vor/i.test(e.slot)?'morgens':''});
 }
 /* FvD-Kürzel: T = Tag, N = Nacht, 1/2 = erster/zweiter FvD, H = Hospitation (ersetzt FvD 2) */
 function fvdCode(v){const u=String(v||'').toUpperCase().replace(/[\s–—_]+/g,'').replace(/[–—]/g,'-');let m=u.match(/^([TN])-?([12])$/);if(m)return m[1]+m[2];m=u.match(/^H-?([TN])$/)||u.match(/^([TN])-?H$/);return m?'H-'+m[1]:''}
@@ -997,7 +1001,7 @@ const fvdTag=c=>c[0]==='H'?c:'<span class="fl">FvD </span>'+c;
 function fvdOn(t){const x=D().fvd?.[key(t.getFullYear(),t.getMonth()+1)];if(!x)return {x:null,all:[],mine:[]};const s2=ds(t);
   const all=x.entries.filter(e=>e.date===s2).map(e=>({...e,code:fvdCode(e.text)})).filter(e=>e.code);
   const isMe=e=>x.me?e.label===x.me:involvesMe(e);return {x,all:all.map(e=>({...e,me:isMe(e)})),mine:all.filter(isMe)}}
-function extraOn(kind,t){const x=D()[kind]?.[key(t.getFullYear(),t.getMonth()+1)];if(!x)return [];const s=ds(t);return x.entries.filter(e=>e.date===s)}
+function extraOn(kind,t){const x=D()[kind]?.[key(t.getFullYear(),t.getMonth()+1)];if(!x)return [];const s=ds(t);const r=x.entries.filter(e=>e.date===s);return kind==='aus'?r.map(e=>ausFix(e,x)):r}
 
 /* ---------- Darstellung ---------- */
 function renderCount(){
@@ -1061,7 +1065,7 @@ function renderDayDlg(){
   </div>
   <div class="dgrid">
     <div class="box"><h3>FvD</h3>${!F.x?'<p class="mute">Noch kein FvD-Plan für diesen Monat.</p>':!F.all.length?'<p class="mute">Für diesen Tag steht niemand mit T1, T2, N1, N2 oder H im FvD-Plan.</p>':[['Tag','T'],['Nacht','N']].map(([l,c])=>{const r=[[c+'1','1'],[c+'2','2'],['H-'+c,'H']].map(([k,n])=>F.all.filter(e=>e.code===k).map(e=>`<li class="${e.me?'me':''}"><span class="w">${n==='H'?'Hosp.':'FvD '+n}</span><span>${esc(e.label||'–')}${e.me?' (du)':''}</span></li>`).join('')).join('');return r?`<p style="margin:6px 0 2px;font-weight:700">${l}</p><ul>${r}</ul>`:''}).join('')+'<p class="mute" style="font-size:13px;margin-top:8px">1 = erster, 2 = zweiter FvD · Hosp. = Hospitation statt FvD 2</p>'}</div>
-    <div class="box"><h3>Ausbildung</h3>${au.length?[['morgens','Morgen:'],['nachmittags','Nachmittag:'],['','Ganztägig:']].filter(([k])=>auG[k].length).map(([k,l])=>`<p style="margin:8px 0 2px;font-weight:700">${l}</p>${auG[k].map(e=>`<p class="${involvesMe(e)?'okc':''}" style="margin:2px 0">${e.label?esc(trainer(e.label,p))+': ':''}${esc(e.text||'–')}${e.note?' ('+esc(noteL(e.note))+')':''}</p>`).join('')}`).join(''):`<p class="mute">${D().aus[key(y,m)]?'Keine Ausbildung an diesem Tag.':'Noch kein Ausbildungsplan für diesen Monat.'}</p>`}</div>
+    <div class="box"><h3>Ausbildung</h3>${au.length?[['morgens','Morgen:'],['nachmittags','Nachmittag:'],['','Zeit unbekannt – Plan bitte neu hochladen:']].filter(([k])=>auG[k].length).map(([k,l])=>`<p style="margin:8px 0 2px;font-weight:700">${l}</p>${auG[k].map(e=>`<p class="${involvesMe(e)?'okc':''}" style="margin:2px 0">${e.label?esc(trainer(e.label,p))+': ':''}${esc(e.text||'–')}${e.note?' ('+esc(noteL(e.note))+')':''}</p>`).join('')}`).join(''):`<p class="mute">${D().aus[key(y,m)]?'Keine Ausbildung an diesem Tag.':'Noch kein Ausbildungsplan für diesen Monat.'}</p>`}</div>
   </div>
   ${(()=>{const on=p.employees.filter(e=>e.name!==p.me&&ci(e.shifts[d]||'').cat==='dienst'&&e.shifts[d]);return `<div class="box"><h3>Im Dienst${on.length?' ('+(on.length+(isDuty(mine)||ci(mine||'').cat==='dienst'?1:0))+' mit dir)':''}</h3>${on.length?`<p style="margin:0">${on.map(e=>esc(e.name)+(e.role?' <span class="role">'+esc(e.role)+'</span>':'')+(ck(e.shifts[d])!=='24H'?' <small class="mute">('+esc(e.shifts[d])+')</small>':'')).join(' · ')}</p>`:'<p class="mute">Niemand sonst im Dienst.</p>'}</div>`})()}
   ${(()=>{const L=logs().filter(l=>l.dates?.includes(ds(t)));return L.length?`<div class="box"><h3>Verlauf für diesen Tag</h3><ul>${L.slice(0,12).map(l=>`<li><span class="w mute" style="min-width:9em;font-weight:400;font-size:14px">${tstr(l.t)}</span><span>${esc(l.text)}</span></li>`).join('')}</ul></div>`:''})()}
@@ -1095,7 +1099,7 @@ function renderLists(){
   L('planList',B().plans,'plan',p=>`${p.employees.length} Personen · ${esc(p.src||'')}${p.me?' · du: '+esc(p.me):''}`);
   L('tnList',B().tn,'tn',t=>`${t.entries.length} Einträge · ${esc(t.src||'')}`);
   L('fvdList',B().fvd,'fvd',t=>`${t.entries.filter(e=>fvdCode(e.text)).length} FvD-Einträge · ${esc(t.src||'')}${t.me?' · du: '+esc(t.me):''}`);
-  L('ausList',B().aus,'aus',t=>`${t.entries.length} Einträge · ${esc(t.src||'')}`);
+  L('ausList',B().aus,'aus',t=>`${t.entries.length} Einträge · ${esc(t.src||'')}${t.method!=='tabelle'&&t.method!=='ki'&&t.entries.some(e=>!e.label)?' · <b class="warn">mit einer älteren Version gelesen – bitte neu hochladen</b>':''}`);
 }
 function monthStats(y,m){
   const sh=myShifts(y,m);if(!sh)return null;
@@ -1185,7 +1189,7 @@ function renderImp(){
       <p style="margin:8px 0 0">${it.me?(mine.length?'<b>Deine FvD-Dienste:</b> '+mine.map(e=>esc(e.date.slice(8,10))+'.'+esc(e.date.slice(5,7))+'. '+esc(fvdCode(e.text))).join(' · '):'Für dich steht in diesem Monat kein FvD-Dienst im Plan.'):'<span class="warn">Wähle oben deine Zeile.</span>'}</p></fieldset>`}).join(''):'<p>In der Datei wurden keine Einträge mit Datum erkannt. '+(hasAI?'Versuch es mit „Mit KI neu auslesen“.':'Schick die Datei an Claude, dann wird das Auslesen an das Format angepasst.')+'</p>';
     }else
     b.innerHTML=imp.items.length?imp.items.map((it,i)=>{const ex=!!S[imp.kind][key(it.y,it.m)],mine=it.entries.filter(involvesMe).length;return `<fieldset><legend>${MN[it.m-1]} ${it.y} · ${esc(it.src)} · ${it.method==='ki'?'per KI gelesen':'automatisch gelesen'}</legend>
-      <div class="frow"><label class="chk"><input type="checkbox" id="ic${i}" data-i="${i}"${it.skip?'':' checked'}>übernehmen</label>${imp.kind==='aus'?`<label>Zeit<select id="isl${i}" data-i="${i}">${[['morgens','morgens'],['nachmittags','nachmittags'],['','ganztägig / ohne Zeit']].map(([v,l])=>`<option value="${v}"${(it.entries[0]?.slot||'')===v?' selected':''}>${l}</option>`).join('')}</select></label>`:''}<span class="mute">${it.entries.length} Einträge${mine?' · <b>'+mine+' mit dir</b>':''}${ex?(imp.kind==='aus'?(S.aus[key(it.y,it.m)].entries.some(e=>e.slot===(it.entries[0]?.slot||''))?' · <b>ersetzt die vorhandenen Einträge dieser Zeit</b>':' · <b>ergänzt den vorhandenen Plan</b>'):' · <b>ersetzt den vorhandenen</b>'):''}</span></div>
+      <div class="frow"><label class="chk"><input type="checkbox" id="ic${i}" data-i="${i}"${it.skip?'':' checked'}>übernehmen</label>${imp.kind==='aus'?`<label>Zeit<select id="isl${i}" data-i="${i}">${[...(it.entries[0]?.slot?[]:[['','– bitte wählen –']]),['morgens','morgens'],['nachmittags','nachmittags']].map(([v,l])=>`<option value="${v}"${(it.entries[0]?.slot||'')===v?' selected':''}>${l}</option>`).join('')}</select></label>`:''}<span class="mute">${it.entries.length} Einträge${mine?' · <b>'+mine+' mit dir</b>':''}${ex?(imp.kind==='aus'?(S.aus[key(it.y,it.m)].entries.some(e=>e.slot===(it.entries[0]?.slot||''))?' · <b>ersetzt die vorhandenen Einträge dieser Zeit</b>':' · <b>ergänzt den vorhandenen Plan</b>'):' · <b>ersetzt den vorhandenen</b>'):''}</span></div>
       <div class="scroll"><table class="stack"><thead><tr><th>Datum</th>${imp.kind==='aus'?'<th>WA</th>':''}<th>${imp.kind==='aus'?'Ausbilder':'Wer / Zeile'}</th><th>${imp.kind==='aus'?'Thema':'Inhalt'}</th></tr></thead><tbody>${it.entries.slice(0,80).map(e=>`<tr${involvesMe(e)?' style="font-weight:700"':''}><td>${esc(e.date.slice(8,10))}.${esc(e.date.slice(5,7))}.</td>${imp.kind==='aus'?`<td>${esc(e.wa||'–')}</td>`:''}<td>${esc(e.label)}</td><td>${esc(e.text)}${e.note?' <span class="role">'+esc(noteL(e.note))+'</span>':''}</td></tr>`).join('')}</tbody></table></div></fieldset>`}).join(''):'<p>In der Datei wurden keine Einträge mit Datum erkannt. '+(hasAI?'Versuch es mit „Mit KI neu auslesen“.':'Schick die Datei an Claude, dann wird das Auslesen an das Format angepasst.')+'</p>';
   }
   $('dAi').hidden=!hasAI;$('dAi').textContent=imp.items.some(x=>x.method==='ki')?'Ohne KI auslesen':'Mit KI neu auslesen';
@@ -1249,7 +1253,7 @@ async function reread(){
     let items=[];
     for(const s of imp.src){
       if(imp.kind==='plan')items.push(...prepPlans(useAI?await aiRoster(s.pages,dmsg):parseRoster(s.pages),s.src));
-      else if(imp.kind!=='tn'){let en;if(useAI)en=await aiExtra(imp.kind,s.text,dmsg);else en=readExtra(imp.kind,s.pages,s.lines,s.src).en;items.push(...groupExtra(en,s.src,useAI?'ki':'raster',imp.kind))}
+      else if(imp.kind!=='tn'){let en;if(useAI){en=await aiExtra(imp.kind,s.text,dmsg);if(imp.kind==='aus')en=en.map(e=>ausFix({...e,src:s.src}))}else en=readExtra(imp.kind,s.pages,s.lines,s.src).en;items.push(...groupExtra(en,s.src,useAI?'ki':'raster',imp.kind))}
       else{const dt=useAI?null:parseTnDays(s.lines);items.push(...groupTn(useAI?await aiTn(s.text,dmsg):dt?dt.entries:parseTn(s.lines),s.src,useAI?'ki':'raster').map(x=>({...x,meta:dt?.meta||{}})))}
     }
     imp.items=items;dmsg(items.length?'Neu gelesen. Bitte prüfen.':'Auch so wurde nichts erkannt.');
@@ -1265,6 +1269,7 @@ function logUp(kind,L){
   log('upload',KL[kind]+' '+span+' '+what+' ('+src+')',[],det);
 }
 function commit(){
+  if(imp.kind==='aus'){const bad=imp.items.findIndex((it,i)=>$('ic'+i)?.checked&&!(it.entries[0]?.slot));if(bad>=0){dmsg('Bitte wähle bei '+MN[imp.items[bad].m-1]+' aus, ob der Plan für morgens oder nachmittags gilt.');$('isl'+bad)?.focus();return}}
   let first=null;const kind0=imp.kind,UL=[];
   if(imp.kind==='plan'){
     imp.items.forEach((it,i)=>{
@@ -1298,7 +1303,7 @@ async function importExtra(kind,files){
     catch(e){status('Konnte '+f.name+' nicht lesen: '+(e?.message||e));continue}
     srcs.push({src:f.name,pages,lines,text});
     let {en,method}=readExtra(kind,pages,lines,f.name);
-    if(en.length<3&&text.trim()&&await getSample()){try{openImp({kind,items:[],src:srcs,note:'KI liest …'});const a=await aiExtra(kind,text,dmsg);if(a.length){en=a;method='ki'}}catch(e){}}
+    if(en.length<3&&text.trim()&&await getSample()){try{openImp({kind,items:[],src:srcs,note:'KI liest …'});const a=await aiExtra(kind,text,dmsg);if(a.length){en=kind==='aus'?a.map(e=>ausFix({...e,src:f.name})):a;method='ki'}}catch(e){}}
     items.push(...groupExtra(en,f.name,method,kind));
   }
   status(OKMSG());
