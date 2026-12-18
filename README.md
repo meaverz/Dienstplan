@@ -109,6 +109,8 @@ Alles andere (DF, U, 24-1, STD …) wird nur gespeichert. Steht eines der Kürze
 
 Beim Ausbildungsplan siehst du im Tag-Fenster, wer welches Thema morgens und nachmittags hat. Die App liest beide Formate: den Morgen-Plan mit Wachabteilung I links und II rechts und den Nachmittags-Plan als Liste mit Datum, WA, Thema und Ausbilder. Die Bemerkung P, T oder T/P erscheint ausgeschrieben als Praxis, Theorie oder Theorie / Praxis. Ob ein Plan für morgens oder nachmittags gilt, erkennt sie an der Uhrzeit im Kopf oder am Dateinamen („Morgen“, „Nachmittag“). Im Prüf-Fenster kannst du das bei Bedarf umstellen. Morgen- und Nachmittagsplan für denselben Monat ergänzen sich, keiner überschreibt den anderen.
 
+**B1-Lehrgang:** Bist du an einem Tag Dozent im B1-Lehrgang, trägst du das im Tag-Fenster ganz unten ein („B1-Lehrgang: als Dozent eintragen“): UE, Thema und optional den Co-Dozenten. Mehrere Einheiten am selben Tag sind möglich. Der Abschnitt erscheint im Tag-Fenster nur an Tagen mit Eintrag. Die Statistik zeigt die Summe der UE im Jahr, der Verlauf jede Änderung. Im Kalender selbst erscheint nichts.
+
 ## 8. Zeitnachweis abgleichen
 
 1. Auf **Uploads** bei **„Zeitnachweise“** die PDF des Monats wählen.

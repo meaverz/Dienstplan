@@ -233,6 +233,7 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
 .box li:first-child{border-top:0}
 .box li .w{min-width:5.5em;font-weight:700}
 .box li.me{font-weight:700}
+.b1btn{display:flex;gap:6px;flex-wrap:wrap}.b1f label{display:flex;flex-direction:column;gap:4px}
 .box summary{cursor:pointer;min-height:28px}
 .dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 @media(max-width:700px){.dgrid{grid-template-columns:minmax(0,1fr)}}
@@ -334,6 +335,11 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
   <p class="lead">Wie oft jedes Kürzel in deiner Zeile vorkommt. Wie ein Kürzel zählt, stellst du unter Einstellungen ein.</p>
   <div class="chips" id="stCodes"></div>
 </div></section>
+<section class="band sec alt"><div class="in">
+  <h2 id="stBH">B1-Lehrgang</h2>
+  <p class="lead">Deine Einheiten als Dozent. Eintragen kannst du sie im Tagesfenster.</p>
+  <div id="stB1"></div>
+</div></section>
 </div>
 
 <div class="page" id="p-uploads" hidden>
@@ -354,7 +360,7 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
 <section class="band sec"><div class="in">
   <h2>Verlauf</h2>
   <p class="lead">Jede Änderung wird hier mit Datum und Uhrzeit festgehalten: Uploads, gemerkte und gebuchte Tausche, Korrekturen, quittierte Abweichungen und geänderte Einstellungen.</p>
-  <div class="tools"><label>Anzeigen<select id="logF"><option value="all">Alles</option><option value="up">Uploads</option><option value="ts">Tausch und Buchungen</option><option value="ack">Abgleich</option><option value="set">Einstellungen</option></select></label><span class="foot" id="logN"></span></div>
+  <div class="tools"><label>Anzeigen<select id="logF"><option value="all">Alles</option><option value="up">Uploads</option><option value="ts">Tausch und Buchungen</option><option value="ack">Abgleich</option><option value="b1">B1-Lehrgang</option><option value="set">Einstellungen</option></select></label><span class="foot" id="logN"></span></div>
   <ul class="list" id="logList"></ul>
 </div></section>
 </div>
@@ -409,13 +415,13 @@ const pd=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
 const dlab=t=>WD[t.getDay()]+' '+t.getDate()+'.'+(t.getMonth()+1)+'.';
 const dlong=t=>WD[t.getDay()]+', '+pad(t.getDate())+'.'+pad(t.getMonth()+1)+'.'+t.getFullYear();
 const LS='dienstplan-kalender-v1';
-const blank=()=>({plans:{},tn:{},fvd:{},aus:{},req:{},log:{},set:{me:'',target:104,soll:0,sollQ:{},codes:{}}});
+const blank=()=>({plans:{},tn:{},fvd:{},aus:{},req:{},log:{},b1:{},set:{me:'',target:104,soll:0,sollQ:{},codes:{}}});
 let S=blank(),demo=null;
 const B=()=>demo||S;
 let ver=0,effC=null;
 const touch=()=>{ver++};
 function D(){const b=B();if(!effC||effC.b!==b||effC.v!==ver){const pr=applyReq(b);effC={b,v:ver,val:{...b,plansR:pr,plans:applyTn(b,pr)}}}return effC.val}
-const view={y:now.getFullYear(),m:now.getMonth()+1,day:null,onlyBad:false,ts:null,tsRole:false,logF:'all',logN:100};
+const view={y:now.getFullYear(),m:now.getMonth()+1,day:null,b1Ed:null,onlyBad:false,ts:null,tsRole:false,logF:'all',logN:100};
 const status=t=>{$('status').textContent=t};
 const ISTRE=/\bist\b|ist-|iststärke|ist stärke|besetzt|planerisch|im dienst/i;
 
@@ -471,7 +477,7 @@ function yearStats(y){
 
 
 /* ---------- Speicher ---------- */
-const PRE={plan:'plans',tn:'tn',fvd:'fvd',aus:'aus',req:'req',log:'log'};
+const PRE={plan:'plans',tn:'tn',fvd:'fvd',aus:'aus',req:'req',log:'log',b1:'b1'};
 const store={db:null,base:'',q:{},pending:new Set(),
   local(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch{return null}},
   saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch{}},
@@ -741,8 +747,8 @@ function involvesMe(e){const s=surname();if(!s)return false;return (' '+normName
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const reqs=()=>Object.values(B().req||{});
 /* ---------- Verlauf ---------- */
-const LOGT={upload:'Upload',del:'Gelöscht',req:'Merkliste',book:'Buchung',ack:'Abgleich',set:'Einstellung'};
-const LOGG={all:null,up:['upload','del'],ts:['req','book'],ack:['ack'],set:['set']};
+const LOGT={upload:'Upload',del:'Gelöscht',req:'Merkliste',book:'Buchung',ack:'Abgleich',b1:'B1-Lehrgang',set:'Einstellung'};
+const LOGG={all:null,up:['upload','del'],ts:['req','book'],ack:['ack'],b1:['b1'],set:['set']};
 function log(type,text,dates,detail){const id=rid(),b=B();(b.log=b.log||{})[id]={id,t:Date.now(),type,text,dates:(dates||[]).filter(Boolean),...(detail?{detail}:{})};store.put('log_'+id)}
 const logs=()=>Object.values(B().log||{}).reverse().sort((a,b)=>b.t-a.t);
 const tstr=t=>{const d=new Date(t);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+', '+pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -1045,6 +1051,21 @@ function renderCal(){
 }
 /* Ausbilder als „Nachname V.“: Initial aus dem Dienstplan ergänzen, wenn der Nachname eindeutig ist */
 function trainer(lbl,p){return String(lbl).split(/\s*\/\s*/).map(n=>{n=n.trim();if(/\b[A-ZÄÖÜ]\.\s*$/.test(n)||!p)return n;const sn=normName(n),fv=D().fvd?.[key(p.y,p.m)],pool=[...new Map([...p.employees.map(e=>e.name),...(fv?fv.entries.map(e=>String(e.label||'').replace(/\s*,\s*/,' ')):[])].filter(x=>/ [A-ZÄÖÜ]\.$/.test(x)).map(x=>[normName(x),x])).values()];const hits=pool.filter(x=>normName(x).split(' ').slice(0,-1).join(' ')===sn);return hits.length===1?hits[0]:n}).join(' / ')}
+/* ---------- B1-Lehrgang (Dozent) ---------- */
+const b1Of=dt=>(B().b1||{})[dt]?.list||[];
+const ueTxt=u=>fmt(+u)+' UE';
+function b1Line(e){return `${e.ue?'<b>'+esc(ueTxt(e.ue))+'</b> · ':''}${esc(e.thema||'–')}${e.co?' · mit '+esc(e.co):''}`}
+function b1Form(p,e){const names=[...new Set([...(p?.employees||[]).map(x=>x.name).filter(n=>n!==p.me),...Object.values(D().fvd||{}).flatMap(f=>f.entries.map(x=>String(x.label||'').replace(/\s*,\s*/,' ')))].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  return `<div class="frow b1f"><label>UE<input id="b1Ue" type="number" inputmode="decimal" min="0.5" step="0.5" value="${esc(e?.ue??'')}" style="width:6em"></label><label style="flex:1 1 14em">Thema<input id="b1Th" value="${esc(e?.thema||'')}" autocomplete="off" style="width:100%"></label><label style="flex:1 1 12em">Co-Dozent<input id="b1Co" list="b1Names" value="${esc(e?.co||'')}" autocomplete="off" placeholder="optional" style="width:100%"></label><datalist id="b1Names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+  <p id="b1Msg" class="warn" hidden></p><div class="frow" style="margin-top:10px"><button class="pri" id="b1Save">Speichern</button><button class="ghost" id="b1Cancel">Abbrechen</button></div>`}
+function b1Save(){const dt=ds(new Date(view.y,view.m-1,view.day)),ue=+String($('b1Ue').value).replace(',','.'),thema=$('b1Th').value.trim(),co=$('b1Co').value.trim();
+  if(!thema||!(ue>0)){const m=$('b1Msg');m.hidden=false;m.textContent=!thema?'Bitte gib ein Thema ein.':'Bitte gib die Anzahl der UE ein.';return}
+  const b=B();b.b1=b.b1||{};const list=[...b1Of(dt)],id=view.b1Ed==='new'?rid():view.b1Ed,i=list.findIndex(x=>x.id===id),old=list[i],e={id,ue,thema,co,t:Date.now()};
+  if(i<0)list.push(e);else list[i]=e;b.b1[dt]={list};
+  log('b1',(old?'B1-Lehrgang geändert ':'B1-Lehrgang eingetragen ')+dlong(pd(dt))+': '+ueTxt(ue)+', '+thema+(co?', mit '+co:''),[dt],old?'vorher: '+ueTxt(old.ue)+', '+old.thema+(old.co?', mit '+old.co:''):'');
+  store.put('b1_'+dt);view.b1Ed=null;renderAll()}
+function b1Del(id){const dt=ds(new Date(view.y,view.m-1,view.day)),b=B(),list=b1Of(dt),e=list.find(x=>x.id===id);if(!e)return;const rest=list.filter(x=>x.id!==id);if(rest.length)b.b1[dt]={list:rest};else delete b.b1[dt];
+  log('b1','B1-Lehrgang entfernt '+dlong(pd(dt))+': '+ueTxt(e.ue)+', '+e.thema+(e.co?', mit '+e.co:''),[dt]);store.put('b1_'+dt);view.b1Ed=null;renderAll()}
 function renderDayDlg(){
   const {y,m}=view,d=view.day,p=D().plans[key(y,m)],t=new Date(y,m-1,d);
   $('dayT').textContent=dlong(t);
@@ -1067,9 +1088,11 @@ function renderDayDlg(){
     <div class="box"><h3>FvD</h3>${!F.x?'<p class="mute">Noch kein FvD-Plan für diesen Monat.</p>':!F.all.length?'<p class="mute">Für diesen Tag steht niemand mit T1, T2, N1, N2 oder H im FvD-Plan.</p>':[['Tag','T'],['Nacht','N']].map(([l,c])=>{const r=[[c+'1','1'],[c+'2','2'],['H-'+c,'H']].map(([k,n])=>F.all.filter(e=>e.code===k).map(e=>`<li class="${e.me?'me':''}"><span class="w">${n==='H'?'Hosp.':'FvD '+n}</span><span>${esc(e.label||'–')}${e.me?' (du)':''}</span></li>`).join('')).join('');return r?`<p style="margin:6px 0 2px;font-weight:700">${l}</p><ul>${r}</ul>`:''}).join('')+'<p class="mute" style="font-size:13px;margin-top:8px">1 = erster, 2 = zweiter FvD · Hosp. = Hospitation statt FvD 2</p>'}</div>
     <div class="box"><h3>Ausbildung</h3>${au.length?[['morgens','Morgen:'],['nachmittags','Nachmittag:'],['','Zeit unbekannt – Plan bitte neu hochladen:']].filter(([k])=>auG[k].length).map(([k,l])=>`<p style="margin:8px 0 2px;font-weight:700">${l}</p>${auG[k].map(e=>`<p class="${involvesMe(e)?'okc':''}" style="margin:2px 0">${e.label?esc(trainer(e.label,p))+': ':''}${esc(e.text||'–')}${e.note?' ('+esc(noteL(e.note))+')':''}</p>`).join('')}`).join(''):`<p class="mute">${D().aus[key(y,m)]?'Keine Ausbildung an diesem Tag.':'Noch kein Ausbildungsplan für diesen Monat.'}</p>`}</div>
   </div>
+  ${(()=>{const L=b1Of(ds(t)),ed=view.b1Ed;if(!L.length&&!ed)return '';return `<div class="box b1"><h3>B1-Lehrgang – du bist Dozent</h3>${L.length?`<ul>${L.map(e=>ed===e.id?`<li style="display:block">${b1Form(p,e)}</li>`:`<li><span style="flex:1">${b1Line(e)}</span><span class="b1btn"><button class="ghost sm" data-b1ed="${e.id}">Ändern</button><button class="ghost sm" data-b1del="${e.id}">Entfernen</button></span></li>`).join('')}</ul>`:''}${ed==='new'?(L.length?'<h3 style="margin-top:12px">Weitere Einheit</h3>':'')+b1Form(p):L.length&&!ed?'<p style="margin:10px 0 0"><button class="ghost sm" data-b1ed="new">+ Weitere Einheit</button></p>':''}</div>`})()}
   ${(()=>{const on=p.employees.filter(e=>e.name!==p.me&&ci(e.shifts[d]||'').cat==='dienst'&&e.shifts[d]);return `<div class="box"><h3>Im Dienst${on.length?' ('+(on.length+(isDuty(mine)||ci(mine||'').cat==='dienst'?1:0))+' mit dir)':''}</h3>${on.length?`<p style="margin:0">${on.map(e=>esc(e.name)+(e.role?' <span class="role">'+esc(e.role)+'</span>':'')+(ck(e.shifts[d])!=='24H'?' <small class="mute">('+esc(e.shifts[d])+')</small>':'')).join(' · ')}</p>`:'<p class="mute">Niemand sonst im Dienst.</p>'}</div>`})()}
   ${(()=>{const L=logs().filter(l=>l.dates?.includes(ds(t)));return L.length?`<div class="box"><h3>Verlauf für diesen Tag</h3><ul>${L.slice(0,12).map(l=>`<li><span class="w mute" style="min-width:9em;font-weight:400;font-size:14px">${tstr(l.t)}</span><span>${esc(l.text)}</span></li>`).join('')}</ul></div>`:''})()}
-  <div class="box"><h3>Eintrag korrigieren</h3><p class="mute" style="margin-top:0">Ändert nur deinen Kalender, der Grundplan bleibt erhalten. Zurücknehmen kannst du das auf der Seite Tauschen in der Merkliste.</p><div class="frow"><label>Neuer Eintrag<input id="myCode" value="${esc(mine)}" autocomplete="off" style="width:8em"></label><button id="saveCode">Speichern</button></div></div>`;
+  <div class="box"><h3>Eintrag korrigieren</h3><p class="mute" style="margin-top:0">Ändert nur deinen Kalender, der Grundplan bleibt erhalten. Zurücknehmen kannst du das auf der Seite Tauschen in der Merkliste.</p><div class="frow"><label>Neuer Eintrag<input id="myCode" value="${esc(mine)}" autocomplete="off" style="width:8em"></label><button id="saveCode">Speichern</button></div></div>
+  ${!b1Of(ds(t)).length&&!view.b1Ed?'<p style="margin:14px 0 0"><button class="ghost" data-b1ed="new">B1-Lehrgang: als Dozent eintragen</button></p>':''}`;
 }
 function renderMonths(){
   const {ms}=yearStats(view.y),mx=Math.max(12,...ms.map(r=>r.total));
@@ -1122,6 +1145,9 @@ function renderStats(){
   $('stTab').innerHTML=any?`<table class="stt"><thead><tr><th>Monat</th>${C.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody><tfoot><tr><td>Summe</td>${C.map(([k])=>`<td>${k==='hrs'?(hrsAny?fh(sum.hrs):'–'):fmt(sum[k]||0)}</td>`).join('')}</tr></tfoot></table>`:`<p class="mute">Für ${y} ist noch kein Dienstplan hochgeladen.</p>`;
   const cnt={};for(let m=1;m<=12;m++){const sh=myShifts(y,m);if(sh)for(const c of Object.values(sh)){const k=ck(c);cnt[k]=(cnt[k]||0)+1}}
   const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  const bl=Object.entries(B().b1||{}).filter(([k])=>+k.slice(0,4)===y).sort(([a],[b])=>a<b?-1:1).flatMap(([k,v])=>v.list.map(e=>({k,...e}))),ue=bl.reduce((a,e)=>a+(+e.ue||0),0);
+  $('stBH').textContent='B1-Lehrgang '+y;
+  $('stB1').innerHTML=bl.length?`<p style="margin-top:0;font-size:18px"><b>${fmt(ue)} UE</b> an ${(n=>n+(n===1?' Tag':' Tagen'))(new Set(bl.map(e=>e.k)).size)}</p><div class="box"><ul>${bl.map(e=>`<li><button class="ghost sm" data-goday="${e.k}" style="min-width:7.5em">${esc(dlong(pd(e.k)).replace(/^\S+\s/,''))}</button><span>${b1Line(e)}</span></li>`).join('')}</ul></div>`:'<p class="mute">Noch keine Einheiten eingetragen.</p>';
   $('stCodes').innerHTML=ks.length?ks.map(k=>{const x=ci(k);return `<span><span class="chip k-${x.cat}">${esc(k)}</span><b>${cnt[k]}×</b><small class="mute">${esc(CATS[x.cat])}${x.w?' · zählt '+(x.w===1?'voll':fmt(x.w)):''}</small></span>`}).join(''):'<p class="mute">Noch keine Kürzel.</p>';
 }
 function renderLog(){
@@ -1360,11 +1386,18 @@ $('yNext').onclick=()=>go(view.y+1,view.m);
 $('mPrev').onclick=()=>view.m===1?go(view.y-1,12):go(view.y,view.m-1);
 $('mNext').onclick=()=>view.m===12?go(view.y+1,1):go(view.y,view.m+1);
 $('mToday').onclick=()=>go(now.getFullYear(),now.getMonth()+1);
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.c');if(!b)return;view.day=+b.dataset.d;renderDayDlg();$('dayDlg').showModal()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.c');if(!b)return;view.day=+b.dataset.d;view.b1Ed=null;renderDayDlg();$('dayDlg').showModal()});
 $('dayX').onclick=()=>$('dayDlg').close();
 $('dayDlg').addEventListener('click',e=>{if(e.target===$('dayDlg'))$('dayDlg').close()});
+$('dayB').addEventListener('keydown',e=>{if(e.key==='Enter'&&/^b1(Ue|Th|Co)$/.test(e.target.id)){e.preventDefault();b1Save()}});
+$('dayDlg').addEventListener('close',()=>{view.b1Ed=null});
 $('dayB').addEventListener('change',e=>{if(e.target.id==='pickMe'&&e.target.value){const k=key(view.y,view.m);log('set','Deine Zeile im Dienstplan '+MN[view.m-1]+' '+view.y+': '+e.target.value);B().plans[k].me=e.target.value;B().set.me=e.target.value;savePlan(k);saveSet();renderAll()}});
 $('dayB').addEventListener('click',e=>{
+  const bd=e.target.closest('[data-b1ed],[data-b1del]');
+  if(bd?.dataset.b1ed){view.b1Ed=bd.dataset.b1ed;renderDayDlg();setTimeout(()=>{$('b1Th')?.closest('.box')?.scrollIntoView({block:'nearest',behavior:'smooth'});(view.b1Ed==='new'?$('b1Ue'):$('b1Th'))?.focus()},30);return}
+  if(bd?.dataset.b1del){if(bd.dataset.sure!=='1'){bd.dataset.sure='1';bd.textContent='Wirklich?';return}b1Del(bd.dataset.b1del);return}
+  if(e.target.id==='b1Save'){b1Save();return}
+  if(e.target.id==='b1Cancel'){view.b1Ed=null;renderDayDlg();return}
   if(e.target.id==='goTs'){view.ts=view.day;$('dayDlg').close();renderTausch();nav('tauschen');return}
   if(e.target.id==='saveCode'){const v=$('myCode').value.trim(),t=new Date(view.y,view.m-1,view.day),cur=myShifts(view.y,view.m)?.[view.day]||'';if(v===cur)return;const id=addReq({type:'korr',date:ds(t),from:cur,to:v});book(id);status('Eintrag geändert – zurücknehmen kannst du ihn unter Tauschen in der Merkliste.')}
 });
