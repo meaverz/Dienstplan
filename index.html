@@ -374,7 +374,24 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
   </div>
   <fieldset style="margin-top:18px"><legend>Soll-Stärke je Quartal <span class="ysel" style="display:inline-flex;vertical-align:middle;margin-left:8px"><button class="ghost sm" data-ynav="-1" aria-label="Vorheriges Jahr">‹</button><span id="sqY"></span><button class="ghost sm" data-ynav="1" aria-label="Nächstes Jahr">›</button></span></legend><p class="mute" style="clear:both;margin:0 0 8px">Wird für den Tausch-Planer gebraucht, falls der Dienstplan keine Soll-Zeile hat.</p><div class="frow"><label>Q1<input id="sq1" type="number" min="0" max="200" inputmode="numeric" style="width:5.5em"></label><label>Q2<input id="sq2" type="number" min="0" max="200" inputmode="numeric" style="width:5.5em"></label><label>Q3<input id="sq3" type="number" min="0" max="200" inputmode="numeric" style="width:5.5em"></label><label>Q4<input id="sq4" type="number" min="0" max="200" inputmode="numeric" style="width:5.5em"></label></div></fieldset>
 </div></section>
-<section class="band sec alt" id="kuerzel"><div class="in">
+<section class="band sec alt" id="ics"><div class="in">
+  <h2>In deinen Kalender übernehmen</h2>
+  <p class="lead">Erstellt eine Kalender-Datei (.ics) mit deinen Terminen. Die öffnest du im iPhone-Kalender, in Google Kalender oder in Outlook. Gebuchte Tausche und Korrekturen sind schon eingerechnet.</p>
+  <div class="sets" style="margin-top:8px">
+    <label>Zeitraum<select id="icsR"></select></label>
+    <label><span>Dienstbeginn (optional)</span><input id="icsT" type="time" style="width:8em"></label>
+  </div>
+  <fieldset style="margin-top:14px"><legend>Was soll hinein?</legend><div class="frow" style="gap:6px 18px">
+    <label class="chk"><input type="checkbox" id="icsD"> Dienste (24h, TD)</label>
+    <label class="chk"><input type="checkbox" id="icsF"> FvD</label>
+    <label class="chk"><input type="checkbox" id="icsB"> B1-Lehrgang</label>
+    <label class="chk"><input type="checkbox" id="icsU"> Urlaub und freie Tage (U, BA, RM, ÜA, Tausch-frei)</label>
+  </div></fieldset>
+  <p class="mute" style="margin:10px 0 0">Ohne Dienstbeginn werden Dienste als ganztägige Termine eingetragen, mit Dienstbeginn als 24-Stunden-Termin ab dieser Uhrzeit. TD, FvD und B1 sind immer ganztägig.</p>
+  <div class="frow" style="margin-top:14px"><button class="pri" id="icsGo">Kalender-Datei erstellen</button><span id="icsMsg" class="mute" role="status"></span></div>
+  <details style="margin-top:14px"><summary>Tipp: Nach Änderungen sauber neu übernehmen</summary><p class="mute" style="margin:6px 0 0">Die Datei aktualisiert sich nicht von selbst. Leg beim ersten Import einen eigenen Kalender an, z. B. „Dienstplan“. Nach einem Tausch oder einer Korrektur löschst du diesen Kalender und importierst die neue Datei. So bleiben keine weggetauschten Dienste stehen und nichts erscheint doppelt.</p></details>
+</div></section>
+<section class="band sec" id="kuerzel"><div class="in">
   <h2>Kürzel</h2>
   <p class="lead">So werden die Kürzel eingeordnet. Leere Zellen an Tagen deiner Wachabteilung erscheinen als „24h“. Tausch-Einträge: TF = frei durch Tausch, T24 = Dienst durch Tausch, VF = frei (Verfüger kommt), V24 = verfügt.</p>
   <div class="codes" id="codeList"></div>
@@ -1107,6 +1124,42 @@ function renderMk(){
   <div><h3>Gebucht</h3>${bk.length?bk.map(r=>mkBox(r,true)).join(''):'<p class="mute">Noch nichts gebucht.</p>'}</div>`;
   $('tnMk').innerHTML=tm.length?`<ul class="list">${tm.map(x=>`<li><div><b>${dlong(new Date(+x.k.slice(0,4),+x.k.slice(5)-1,x.d))}</b><br><small class="mute">${esc(x.a.note||'ohne Notiz')}</small></div><span class="acts"><button class="ghost sm" data-gotn="${x.k}">Öffnen</button></span></li>`).join('')}</ul>`:'<p class="mute">Keine gemerkten Punkte.</p>';
 }
+/* ---------- Kalender-Datei (.ics) ---------- */
+const ICSDEF={d:true,f:true,b:true,u:false,t:'',r:'ab'};
+const icsSet=()=>({...ICSDEF,...(B().set.ics||{})});
+function icsYears(){const ys=new Set([...Object.keys(D().plans||{}),...Object.keys(B().b1||{})].map(k=>+k.slice(0,4)));return [...ys].sort()}
+function renderIcs(){const o=icsSet(),sel=$('icsR');if(document.activeElement!==sel){const ys=icsYears();sel.innerHTML=`<option value="ab">Ab heute</option>${ys.map(y=>`<option value="${y}">Ganzes Jahr ${y}</option>`).join('')}`;sel.value=[...sel.options].some(x=>x.value===String(o.r))?String(o.r):'ab'}
+  $('icsD').checked=o.d;$('icsF').checked=o.f;$('icsB').checked=o.b;$('icsU').checked=o.u;if(document.activeElement!==$('icsT'))$('icsT').value=o.t||''}
+const ie=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function icsFold(l){const a=[...l],out=[];let cur='',n=0;for(const ch of a){const b=new TextEncoder().encode(ch).length;if(n+b>73){out.push(cur);cur=' ';n=1}cur+=ch;n+=b}out.push(cur);return out.join('\r\n')}
+const icsD=t=>t.getFullYear()+pad(t.getMonth()+1)+pad(t.getDate());
+function icsDuty(c){const k=ck(c);return k==='24H'||!k?'Dienst 24h':k==='TD'?'Tagesdienst (TD)':k==='T24'?'Dienst 24h (Tausch)':k==='V24'?'Dienst 24h (verfügt)':'Dienst '+c}
+function icsFree(c){const k=ck(c);return k==='U'||ci(c).cat==='urlaub'&&!/^(BA|RM|X|ÜA|UA)$/.test(k)?'Urlaub'+(k==='U'?'':' ('+c+')'):k==='TF'?'Frei (Tausch)':k==='VF'?'Frei (Verfüger)':k==='ÜA'||k==='UA'?'Frei (Stunden abbauen)':'Frei ('+c+')'}
+function buildIcs(o){
+  const from=o.r==='ab'?today0():new Date(+o.r,0,1),to=o.r==='ab'?null:new Date(+o.r,11,31),inR=t=>t>=from&&(!to||t<=to);
+  const ev=[],stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),tm=/^\d\d:\d\d$/.test(o.t||'')?o.t:'';
+  const add=(t,kind,title,desc,timed)=>{const L=['BEGIN:VEVENT','UID:'+icsD(t)+'-'+kind+'@dienstplan-kalender','DTSTAMP:'+stamp];
+    if(timed){L.push('DTSTART:'+icsD(t)+'T'+tm.replace(':','')+'00','DURATION:PT24H')}else{const n=new Date(t);n.setDate(n.getDate()+1);L.push('DTSTART;VALUE=DATE:'+icsD(t),'DTEND;VALUE=DATE:'+icsD(n),'TRANSP:'+(kind==='frei'?'TRANSPARENT':'OPAQUE'))}
+    L.push('SUMMARY:'+ie(title));if(desc)L.push('DESCRIPTION:'+ie(desc));L.push('END:VEVENT');ev.push(L)};
+  for(const k of Object.keys(D().plans||{}).sort()){const y=+k.slice(0,4),m=+k.slice(5),p=D().plans[k],sh=myShifts(y,m);if(!sh)continue;
+    for(let d=1;d<=new Date(y,m,0).getDate();d++){const t=new Date(y,m-1,d);if(!inR(t))continue;const c=sh[d]||'',i=c?ci(c):null,lg=p.legend?.[c]||'',ch=(p.chg?.[d]||[]).find(x=>x.name===p.me);
+      const why=ch?(ch.type==='tn'?'Aus dem Zeitnachweis übernommen':'Geändert: '+(ch.from||'leer')+' → '+(ch.to||'leer')):'';
+      if(o.d&&i?.cat==='dienst')add(t,'dienst',icsDuty(c),[ck(c)==='24H'?'':lg,why].filter(Boolean).join('\n'),!!tm&&i.w>=1&&ck(c)!=='TD');
+      else if(o.u&&i&&(offDay(c,i)||/^(TF|VF)$/.test(ck(c))))add(t,'frei',icsFree(c),[lg,why].filter(Boolean).join('\n'),false);
+      if(o.f)for(const e of fvdOn(t).mine)add(t,'fvd-'+e.code,(/^H-/.test(e.code)?'Hospitation ':'FvD ')+e.code,FVDL[e.code],false)}}
+  if(o.b)for(const [k,v] of Object.entries(B().b1||{}).sort(([a],[b])=>a<b?-1:1)){const t=pd(k);if(!inR(t))continue;for(const e of v.list)add(t,'b1-'+e.id,'B1-Lehrgang: '+fmt(+e.ue)+' UE '+e.thema,e.co?'Co-Dozent: '+e.co:'',false)}
+  ev.sort((a,b)=>(a.find(x=>x.startsWith('DTSTART'))||'').replace(/^[^:]*:/,'')<(b.find(x=>x.startsWith('DTSTART'))||'').replace(/^[^:]*:/,'')?-1:1);
+  const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dienstplan-Kalender//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Dienstplan',...ev.flat(),'END:VCALENDAR'];
+  return {text:out.map(icsFold).join('\r\n')+'\r\n',n:ev.length}}
+const dlP=window.claude?.use?Promise.resolve().then(()=>window.claude.use('downloads')).catch(()=>null):Promise.resolve(null);
+async function icsGo(){const o=icsSet(),msg=$('icsMsg'),{text,n}=buildIcs(o);
+  if(!n){msg.textContent='Für diese Auswahl gibt es keine Termine.';return}
+  const name='Dienstplan-'+(o.r==='ab'?'ab-'+ds(today0()):o.r)+'.ics',done=()=>{msg.textContent=n+(n===1?' Termin':' Termine')+' in „'+name+'“. Öffne die Datei, um sie in deinen Kalender zu übernehmen.'};
+  const dl=window.claude?.use?await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(undefined),1500))]):null;
+  if(dl){try{await dl.save({filename:name,data:text});done()}catch(e){msg.textContent=e?.code==='declined'?'Abgebrochen.':e?.code==='host_unavailable'?'Diese App kann keine Dateien speichern – öffne den Kalender im Browser oder am Computer.':'Datei konnte nicht gespeichert werden.'}return}
+  const file=new File([text],name,{type:'text/calendar'});
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:name});done()}catch(e){if(e?.name!=='AbortError')msg.textContent='Teilen hat nicht geklappt.'}return}
+  const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);done()}
 function renderCodes(){
   const cnt={};
   for(let m=1;m<=12;m++){const sh=myShifts(view.y,m);if(sh)for(const c of Object.values(sh)){const k=ck(c);cnt[k]=(cnt[k]||0)+1}}
@@ -1160,7 +1213,7 @@ function renderBadges(){
   let o=0;for(const k of Object.keys(D().tn)){const c=compare(+k.slice(0,4),+k.slice(5));if(c)o+=c.open}$('bdCmp').textContent=o||'';
   for(const el of document.querySelectorAll('.mlbl'))el.textContent=MN[view.m-1]+' '+view.y;
 }
-function renderAll(){renderCal();renderMk();renderTausch();renderCmp();renderCount();renderMonths();renderCodes();renderLists();renderStats();renderLog();renderBadges();if($('dayDlg').open&&view.day)renderDayDlg();$('demoBar').style.display=demo?'block':'none'}
+function renderAll(){renderCal();renderMk();renderTausch();renderCmp();renderCount();renderMonths();renderCodes();renderLists();renderStats();renderLog();renderBadges();renderIcs();if($('dayDlg').open&&view.day)renderDayDlg();$('demoBar').style.display=demo?'block':'none'}
 const PAGES=['uebersicht','tauschen','abgleich','statistik','uploads','verlauf','einstellungen'];
 const fromHash=()=>{const h=decodeURIComponent((location.hash||'').slice(1));return PAGES.includes(h)?h:'uebersicht'};
 function nav(p,push=true){
@@ -1428,6 +1481,8 @@ $('codeList').addEventListener('change',e=>{const c=B().set.codes;const k=e.targ
 $('tgt').addEventListener('change',e=>{const v=+e.target.value;if(v>0&&v!==+B().set.target){log('set','Zielwert pro Jahr: '+(B().set.target||104)+' → '+v);B().set.target=v;saveSet();renderAll()}});
 for(let q=1;q<=4;q++)$('sq'+q).addEventListener('change',e=>{const st=B().set;st.sollQ={...(st.sollQ||{})};const v=+e.target.value,o=st.sollQ[view.y+'-'+q];if(v>0)st.sollQ[view.y+'-'+q]=v;else delete st.sollQ[view.y+'-'+q];if((o||0)!==(v||0))log('set','Soll-Stärke Q'+q+' '+view.y+': '+(o||'–')+' → '+(v||'–'));saveSet();renderAll()});
 $('meName').addEventListener('change',e=>{log('set','Mein Name im Dienstplan: '+(B().set.me||'–')+' → '+(e.target.value.trim()||'–'));B().set.me=e.target.value.trim();saveSet();renderAll()});
+$('ics').addEventListener('change',e=>{const id=e.target.id;if(!/^ics[RTDFBU]$/.test(id))return;const st=B().set,o=icsSet(),f={icsR:'r',icsT:'t',icsD:'d',icsF:'f',icsB:'b',icsU:'u'}[id];o[f]=e.target.type==='checkbox'?e.target.checked:e.target.value;st.ics=o;saveSet();$('icsMsg').textContent=''});
+$('icsGo').onclick=icsGo;
 $('demoOn').onclick=()=>{demo=makeDemo();touch();go(now.getFullYear(),now.getMonth()+1);scrollTo(0,0)};
 $('demoOff').onclick=()=>{demo=null;touch();pickView();renderAll()};
 $('dCancel').onclick=()=>{$('dlg').close();imp=null};

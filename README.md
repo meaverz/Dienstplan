@@ -124,6 +124,17 @@ Dort siehst du für jeden Tag: **Stimmt**, **Fehlt im Nachweis**, **Nicht im Die
 
 Die App schreibt jede Änderung mit: Uploads und gelöschte Pläne, gemerkte, gebuchte und zurückgenommene Tausche, Korrekturen, quittierte und gemerkte Abweichungen samt Notizen und geänderte Einstellungen. Bei Buchungen steht dabei, welche Einträge sich bei wem geändert haben. Du kannst nach Art filtern und mit **„Tag öffnen“** direkt zum betroffenen Tag springen.
 
-## 10. Daten
+## 10. In den eigenen Kalender übernehmen
+
+Unter **Einstellungen → In deinen Kalender übernehmen** erstellt die App eine Kalender-Datei (.ics). Die öffnest du im iPhone-Kalender, in Google Kalender oder in Outlook.
+
+- Zeitraum: ab heute oder ein ganzes Jahr.
+- Auswahl: Dienste (24h, TD), FvD, B1-Lehrgang, Urlaub und freie Tage.
+- Optional ein Dienstbeginn (z. B. 07:00). Dann werden 24h-Dienste als 24-Stunden-Termine eingetragen, sonst ganztägig.
+- Gebuchte Tausche und Korrekturen sind eingerechnet.
+
+Die Datei aktualisiert sich nicht von selbst. Am besten importierst du sie in einen eigenen Kalender „Dienstplan“. Nach Änderungen löschst du ihn und importierst die neue Datei.
+
+## 11. Daten
 
 Alles wird im Browser auf deinem Gerät gespeichert. Wenn du die Website-Daten des Browsers löschst, sind auch die Daten weg. Einfach die PDFs noch einmal hochladen.
